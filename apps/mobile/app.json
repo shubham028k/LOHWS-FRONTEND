@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "LOHWS",
+    "slug": "lohws-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "lohws",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.lohws.mobile"
+    },
+    "android": {
+      "package": "org.lohws.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#E8F3FF"
+      }
+    }
+  }
+}
