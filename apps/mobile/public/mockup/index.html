@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LOHWS app mockup</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..800&family=Anek+Latin:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#161C4A;--indigo:#27307A;--marigold:#FFAE1F;--rani:#D6336C;--leaf:#0F8563;--sky:#2B62E3;--red:#CC3340;--amber:#B86E00}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Anek Latin','Anek Devanagari',ui-sans-serif,system-ui,'Segoe UI',sans-serif;background:#dfe3ee;color:#161C33;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* presentation shell */
+#shell{display:grid;grid-template-columns:290px 1fr;height:100%}
+#side{background:var(--night);color:#fff;overflow:auto;padding:22px 16px}
+#side h1{font-size:25px;font-weight:700;line-height:1.1}
+#side>p{color:#aab2e0;font-size:14px;margin:6px 0 16px}
+.seg-side{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.seg-side button{padding:9px 10px;border-radius:10px;background:#232a62;font-size:14px;font-weight:500}
+.seg-side button.on{background:var(--marigold);color:#231700}
+#side details{border-top:1px solid #2e3672;padding:8px 0}
+#side summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px 0}
+#side .link{display:block;width:100%;padding:6px 10px;border-radius:8px;font-size:14px;color:#c9cff2}
+#side .link:hover{background:#242b66;color:#fff}
+#side .link.on{background:#fff;color:var(--night);font-weight:600}
+#stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#phoneWrap{position:relative;flex:none}
+#frame{width:414px;height:868px;background:#0c0f1f;border-radius:58px;padding:12px;box-shadow:0 40px 80px -30px #161c4a99,inset 0 0 0 2px #3a4168;transform-origin:top left}
+#sideToggle{display:none}
+#overview{position:absolute;inset:0;overflow:auto;padding:28px;background:#dfe3ee;display:none;z-index:5}
+#overview.show{display:block}
+#overview h2{font-size:22px;margin:6px 0 14px}
+.ov-grid{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:30px}
+.thumb{width:215px;cursor:pointer}
+.thumb .box{width:215px;height:453px;overflow:hidden;border-radius:26px;border:5px solid #0c0f1f;background:#fff;position:relative}
+.thumb .box .phone{position:absolute;transform:scale(.5256);transform-origin:top left;pointer-events:none;border-radius:0}
+.thumb>span{display:block;font-size:14px;font-weight:600;margin-top:7px;text-align:center}
+
+/* phone */
+.phone{--accent:var(--indigo);--soft:#e8eaf8;--bg:#F1F3F9;--card:#fff;--ink:#161C33;--mute:#626A85;--line:#E1E4EF;--ok:var(--leaf);
+ width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
+.phone[data-role=seeker]{--accent:#2B62E3;--soft:#e5edfd}
+.phone[data-role=donor]{--accent:#C62A62;--soft:#fce6ee}
+.phone[data-role=field]{--accent:#0F7F60;--soft:#dff2eb}
+.phone[data-role=admin]{--accent:#3A3F9E;--soft:#e8e8f9}
+.phone[data-theme=dark]{--bg:#0E1126;--card:#191D3B;--ink:#EEF0FF;--mute:#9BA3C7;--line:#2B3158;--soft:#252a55;--ok:#3CC79B}
+.phone[data-theme=dark][data-role=seeker]{--soft:#1c2a55}
+.phone[data-theme=dark][data-role=donor]{--soft:#43203a}
+.phone[data-theme=dark][data-role=field]{--soft:#143a39}
+#status{position:absolute;top:0;left:0;right:0;height:46px;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0;font-weight:600;font-size:14px;z-index:30;pointer-events:none;transition:color .3s}
+#status .isl{position:absolute;left:50%;top:10px;width:108px;height:30px;margin-left:-54px;background:#000;border-radius:20px}
+#status.light{color:#fff}
+.sys{display:flex;gap:5px;align-items:flex-end}
+.sys i{width:3px;background:currentColor;border-radius:1px;display:block}
+.sys b{width:23px;height:11px;border:1.5px solid currentColor;border-radius:3px;margin-left:4px;position:relative}
+.sys b:after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1px}
+#view{position:absolute;inset:0}
+.screen{position:absolute;inset:0;background:var(--bg);will-change:transform}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:34px}
+.scroll::-webkit-scrollbar{display:none}
+.tabbed .scroll{padding-bottom:128px}
+.docked .scroll{padding-bottom:116px}
+.phone.large .scroll>*{zoom:1.1}
+.pad{padding:0 20px}
+
+/* headers */
+.top{position:sticky;top:0;z-index:8;background:var(--bg);padding:52px 16px 12px;display:flex;align-items:center;gap:10px}
+.top h2{font-size:20px;font-weight:650;flex:1;line-height:1.2}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;position:relative;flex:none;border:1px solid var(--line)}
+.ib .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--rani);border:1.5px solid var(--card)}
+.big{padding:56px 20px 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.big h2{font-size:31px;font-weight:700;line-height:1.08}
+.hero{background:var(--night);color:#fff;padding:56px 20px 54px;border-radius:0 0 50% 50%/0 0 34px 34px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:360px;height:360px;border-radius:50%;right:-190px;top:-140px;border:1px solid #ffffff1c;box-shadow:0 0 0 38px #ffffff08,0 0 0 80px #ffffff05}
+.hero>*{position:relative}
+.hero .who{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+.hero .who div{flex:1;line-height:1.25}
+.hero .who small{display:block;color:#b8bfee;font-size:13px}
+.hero .who b{font-size:17px;font-weight:600}
+.hero .ib{background:#ffffff14;border-color:#ffffff22}
+.hero .ib .dot{border-color:var(--night);background:var(--marigold)}
+.hero h1{font-size:34px;font-weight:700;line-height:1.08}
+.hero p{color:#c6ccf5;margin-top:8px;max-width:300px}
+.rot{display:block;color:var(--marigold);height:1.15em;overflow:hidden}
+.rot span{display:block;animation:rise .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+.av{width:44px;height:44px;border-radius:50%;background:var(--marigold);color:#2a1a00;display:grid;place-items:center;font-weight:700;flex:none;font-size:16px}
+.av.s{width:38px;height:38px;font-size:14px;background:var(--soft);color:var(--accent)}
+
+/* blocks */
+h3{font-size:18px;font-weight:650;margin:24px 20px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h3 button{font-size:14px;color:var(--accent);font-weight:600}
+.card{background:var(--card);border-radius:22px;margin:0 16px;padding:16px;border:1px solid var(--line)}
+.card+.card{margin-top:12px}
+.lift{margin-top:-30px;position:relative;box-shadow:0 18px 30px -18px #161c4a66}
+.list{background:var(--card);border-radius:20px;margin:0 16px;border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;width:100%;transition:background .15s}
+button.row:active{background:var(--soft)}
+.row+.row{border-top:1px solid var(--line)}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:600;font-size:15.5px;line-height:1.25}
+.row .tx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.row .end{text-align:right;font-weight:600;flex:none}
+.ic{width:42px;height:42px;border-radius:13px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.ic.m{background:#fff0d2;color:#8a5300}.ic.g{background:#dcf3ea;color:#0c7254}.ic.r{background:#fde7e9;color:var(--red)}.ic.b{background:#e3ecfd;color:#2253c4}
+.chev{color:var(--mute);width:18px!important}
+.muted{color:var(--mute)}.small{font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:30px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.pill svg.i{width:13px;height:13px;stroke-width:2.4}
+.pill.m{background:#fff0d2;color:#865000}.pill.g{background:#dcf3ea;color:#0b6b4f}.pill.r{background:#fde4e6;color:#ad2431}.pill.n{background:var(--line);color:var(--mute)}.pill.b{background:#e3ecfd;color:#1f4bb0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--accent);color:#fff;font-weight:650;font-size:16px;text-align:center;transition:transform .12s,opacity .2s;position:relative;overflow:hidden;padding:0 16px}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--marigold);color:#261800}
+.btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.soft{background:var(--soft);color:var(--accent)}
+.btn.red{background:var(--red)}.btn.green{background:#0F7F60}
+.btn.sm{min-height:38px;font-size:14px;border-radius:12px;width:auto;padding:0 14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btns{display:flex;gap:10px}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 28px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:10px;z-index:9}
+.ripple{position:absolute;border-radius:50%;background:#fff6;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--ok);width:var(--w);animation:grow .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{width:0}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
+.chips.wrap{flex-wrap:wrap}
+.chip{padding:8px 15px;border-radius:30px;background:var(--card);border:1px solid var(--line);font-weight:500;font-size:14px;white-space:nowrap;transition:.2s}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg{display:flex;background:var(--line);padding:4px;border-radius:15px;margin:0 16px 14px;position:relative}
+.seg button{flex:1;text-align:center;padding:8px 4px;border-radius:12px;font-weight:600;font-size:14px;color:var(--mute);transition:.2s}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0000001a}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:20px;font-weight:700;line-height:1.15}
+.stats small{font-size:11.5px;color:var(--mute);display:block;line-height:1.25;padding:0 3px;margin-top:3px}
+.stats.c3{grid-template-columns:repeat(3,1fr)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:15px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile b{font-size:16px;font-weight:650;line-height:1.2;display:block;margin-top:12px}
+.tile small{color:var(--mute);font-size:12.5px}
+.tile.fill{background:var(--accent);color:#fff;border-color:transparent}
+.tile.fill small{color:#ffffffcc}.tile.fill .ic{background:#ffffff26;color:#fff}
+.tile.sun{background:var(--marigold);color:#281900;border-color:transparent}
+.tile.sun small{color:#5a3d00}.tile.sun .ic{background:#ffffff66;color:#3d2800}
+
+.art{display:block;width:100%;height:100%}
+.camp{display:block;width:calc(100% - 32px);margin:0 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;text-align:left;transition:transform .15s}
+.camp:active{transform:scale(.98)}
+.camp .ph{height:150px;position:relative}
+.camp .ph .pill{position:absolute;left:12px;top:12px}
+.camp .bd{padding:13px 15px 15px}
+.camp h4{font-size:17px;font-weight:650;line-height:1.25;margin-bottom:3px}
+.amt{display:flex;justify-content:space-between;margin-top:8px;font-size:13.5px;color:var(--mute)}
+.amt b{color:var(--ok);font-size:15px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hscroll::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.hscroll .camp{flex:0 0 270px;margin:0;scroll-snap-align:center}
+
+.field{margin:0 16px 14px}
+.field>label{display:block;font-weight:600;font-size:14px;margin:0 2px 6px}
+.field>label em{color:var(--red);font-style:normal}
+.inp{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:15px;padding:13px 14px;outline:none;transition:border .2s,box-shadow .2s}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+textarea.inp{resize:none;min-height:104px}
+.joined{display:flex;gap:8px}.joined .pre{width:62px;flex:none;text-align:center}
+.drop{width:100%;border:1.8px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:var(--soft);border-radius:16px;padding:15px;display:flex;align-items:center;gap:12px;color:var(--accent);font-weight:600}
+.drop small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.drop.done{border-style:solid;border-color:var(--ok);background:var(--card);color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photos>*{aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative}
+.photos .add{border:1.8px dashed var(--line);display:grid;place-items:center;color:var(--accent);background:var(--card)}
+.photos .x{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center}
+.photos .x svg{width:14px;height:14px}
+.check{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;flex:none;transition:.2s}
+.on>.check{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.05)}
+.check svg{width:15px!important;height:15px!important;stroke-width:3!important}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;transition:.2s}
+.on>.radio{border:7px solid var(--accent)}
+.opt{display:flex;gap:13px;align-items:center;width:calc(100% - 32px);margin:0 16px 12px;padding:16px;border-radius:20px;background:var(--card);border:2px solid var(--line);transition:.2s}
+.opt.on{border-color:var(--accent);background:var(--soft)}
+.opt .tx{flex:1}.opt b{display:block;font-size:16px;line-height:1.25}.opt small{color:var(--mute);font-size:13px;display:block;margin-top:3px}
+.sw{width:50px;height:30px;border-radius:30px;background:#b9bed2;position:relative;flex:none;transition:.25s}
+.sw:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.25s cubic-bezier(.3,1.5,.5,1);box-shadow:0 1px 4px #0004}
+.on .sw{background:var(--ok)}.on .sw:after{left:23px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:20px;text-align:center}
+.qty b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:5px;margin:0 20px 18px}
+.steps i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.steps i.now{animation:fill .5s}
+@keyframes fill{from{opacity:.2}}
+.lead{margin:0 20px 16px;font-size:23px;font-weight:700;line-height:1.18}
+.lead small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:5px;line-height:1.4}
+.note{margin:12px 16px;padding:13px 14px;border-radius:16px;background:var(--soft);display:flex;gap:10px;font-size:13.5px}
+.note svg{color:var(--accent)}
+.note.m{background:#fff0d2;color:#5f3b00}.note.m svg{color:#8a5300}.note.r{background:#fde4e6;color:#7c1620}.note.r svg{color:var(--red)}
+
+.tl{padding:2px 0}
+.tl li{list-style:none;display:flex;gap:14px;position:relative;padding-bottom:22px}
+.tl li:last-child{padding-bottom:0}
+.tl li:before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child:before{display:none}
+.tl li.done:before{background:var(--ok)}
+.tl .n{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;background:var(--card);font-size:13px;font-weight:700;color:var(--mute)}
+.tl .done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.tl .now .n{border-color:var(--marigold);background:var(--marigold);color:#281900;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffae1f88}100%{box-shadow:0 0 0 12px #ffae1f00}}
+.tl .n svg{width:15px;height:15px;stroke-width:3}
+.tl b{display:block;line-height:1.3}.tl small{color:var(--mute);font-size:13px}
+
+.center{text-align:center;padding:0 28px}
+.seal{width:110px;height:110px;border-radius:50%;background:var(--ok);margin:110px auto 22px;display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 0 14px color-mix(in srgb,var(--ok) 18%,transparent)}
+.seal svg{width:56px;height:56px;stroke:#fff;stroke-width:3;fill:none;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .35s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(0)}}
+.code{margin:18px auto;display:inline-flex;gap:8px;align-items:center;padding:11px 16px;border:1.5px dashed var(--accent);border-radius:14px;font-weight:700;font-size:17px;letter-spacing:.4px;background:var(--card)}
+.confetti{position:absolute;top:150px;left:50%;width:8px;height:13px;border-radius:2px;animation:burst 1.3s ease-out forwards;pointer-events:none}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+
+.otp{display:flex;gap:8px;justify-content:center;position:relative;margin:6px 16px}
+.otp span{width:48px;height:58px;border-radius:15px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:25px;font-weight:700;transition:.2s}
+.otp span.f{border-color:var(--accent);animation:pop2 .25s}
+.otp span.cur{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+@keyframes pop2{50%{transform:scale(1.1)}}
+.otp input{position:absolute;inset:0;opacity:0;width:100%}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+
+.receipt{margin:0 16px;background:#fff;color:#161C33;border-radius:18px 18px 0 0;padding:20px;position:relative;filter:drop-shadow(0 8px 14px #161c4a22)}
+.receipt:after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,#fff 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,#fff 0) 0 0/14px 10px}
+.receipt dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14px;border-top:1.5px dashed #ccd0e0;padding-top:14px;margin-top:14px}
+.receipt dt{color:#666e8a}.receipt dd{text-align:right;font-weight:600}
+.stamp{position:absolute;right:18px;top:70px;border:3px solid #cc334077;color:#cc3340aa;font-weight:800;font-size:19px;padding:2px 10px;border-radius:8px;transform:rotate(-13deg)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{text-align:right;font-weight:600}
+.money{display:flex;justify-content:center;align-items:center;font-size:52px;font-weight:750;padding:4px 0 10px}
+.money input{border:0;background:transparent;outline:none;width:4.2ch;font-weight:750}
+.qr{width:190px;height:190px;margin:6px auto 12px;background:#fff;padding:12px;border-radius:18px;position:relative;border:1px solid var(--line)}
+.qr em{position:absolute;inset:72px 22px;background:#fff;color:var(--red);border:2px solid var(--red);border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12.5px;font-weight:600}
+.apps button{text-align:center;padding:6px 0;border-radius:14px}
+.apps button i{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;margin:0 auto 5px;background:var(--soft);color:var(--accent);font-style:normal;font-size:17px;font-weight:800}
+.apps button.on{background:var(--soft)}
+canvas.sig{width:calc(100% - 32px);height:200px;margin:0 16px;background:#fff;border:2px dashed #b9bfd6;border-radius:20px;touch-action:none;cursor:crosshair}
+.chart{display:flex;align-items:flex-end;gap:12px;height:130px;margin-top:14px}
+.chart div{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%;position:relative;margin-bottom:20px}
+.chart i{flex:1;border-radius:5px 5px 2px 2px;height:var(--h);background:var(--accent);animation:up .8s cubic-bezier(.2,.8,.2,1)}
+.chart i+i{background:var(--marigold)}
+.chart small{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
+@keyframes up{from{height:0}}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent);margin-right:6px}
+.legend span+span:before{background:var(--marigold)}
+.pass{margin:0 24px;border-radius:28px;overflow:hidden;background:#fff;color:#161C33;box-shadow:0 24px 40px -22px #161c4aaa;animation:flip .7s cubic-bezier(.2,.9,.3,1.1)}
+.pass header{background:var(--night);color:#fff;padding:20px;display:flex;gap:12px;align-items:center}
+.pass main{text-align:center;padding:22px}
+@keyframes flip{from{transform:perspective(800px) rotateY(80deg)}}
+.map{height:150px;border-radius:16px;overflow:hidden;position:relative}
+.faq summary{list-style:none;cursor:pointer;padding:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.faq summary:after{content:"+";font-size:22px;line-height:1;color:var(--accent);transition:.25s}
+.faq[open] summary:after{transform:rotate(45deg)}
+.faq p{padding:0 15px 15px;color:var(--mute);font-size:14px}
+.faq+.faq{border-top:1px solid var(--line)}
+.empty{text-align:center;padding:50px 40px;color:var(--mute)}
+.empty .ic{margin:0 auto 14px;width:64px;height:64px;border-radius:22px}
+.webbar{position:sticky;top:0;z-index:8;background:var(--card);border-bottom:1px solid var(--line);padding:52px 16px 10px;display:flex;align-items:center;gap:8px}
+.webbar .url{flex:1;background:var(--soft);border-radius:30px;padding:8px 14px;font-size:13px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.webbar .ib{width:36px;height:36px}
+.proof{display:flex;gap:11px;align-items:center}
+.proof .ph{width:82px;height:66px;border-radius:14px;overflow:hidden;flex:none}
+.proof+.proof{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+
+/* tab bar */
+#tabbar{position:absolute;left:12px;right:12px;bottom:14px;height:72px;z-index:20;transition:transform .4s cubic-bezier(.3,1,.4,1),opacity .3s}
+#tabbar.hide{transform:translateY(130px);opacity:0;pointer-events:none}
+#tabbar svg.bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 18px #0b0f2d55)}
+#tabbar svg.bg path{fill:#161C4A}
+.phone[data-theme=dark] #tabbar svg.bg path{fill:#252b5e}
+#orb{position:absolute;top:-21px;left:0;width:52px;height:52px;border-radius:50%;background:var(--marigold)}
+#tabs{position:absolute;inset:0;display:flex;padding:0 14px}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;color:#a9b0da;font-size:11.5px;font-weight:500;gap:3px;position:relative}
+#tabs button svg{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+#tabs button.on{color:#fff;font-weight:700}
+#tabs button.on svg{transform:translateY(-27px);color:#241600;stroke-width:2.2}
+#tabs button .badge{position:absolute;top:10px;right:calc(50% - 21px);min-width:17px;height:17px;border-radius:9px;background:var(--rani);color:#fff;font-size:10.5px;display:grid;place-items:center;font-weight:700}
+#tabs button.on .badge{top:-22px}
+
+/* sheet, toast, home bar */
+#scrim{position:absolute;inset:0;background:#0b0f2d88;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+#scrim.show{opacity:1;pointer-events:auto}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:30px 30px 0 0;z-index:41;transform:translateY(105%);transition:transform .42s cubic-bezier(.25,1,.35,1),visibility .42s;padding:10px 0 28px;max-height:82%;overflow:auto;visibility:hidden}
+#sheet.show{transform:none;visibility:visible}
+#sheet:before{content:"";display:block;width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+#toast{position:absolute;left:20px;right:20px;top:52px;z-index:60;background:#0c102b;color:#fff;border-radius:16px;padding:13px 16px;display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;transform:translateY(-140px);opacity:0;transition:.45s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+#toast.show{transform:none;opacity:1}
+#toast svg{color:var(--marigold)}
+#homebar{position:absolute;bottom:6px;left:50%;width:130px;height:4px;margin-left:-65px;border-radius:4px;background:currentColor;opacity:.35;z-index:50;pointer-events:none}
+
+/* splash and entry */
+.screen[data-id=splash] .scroll,.screen[data-id=onboarding] .scroll{padding:0}
+.night{background:var(--night);color:#fff}
+.splash{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;cursor:pointer;position:relative;overflow:hidden}
+.splash .ring{position:absolute;left:50%;top:352px;width:120px;height:120px;margin:-60px;border-radius:50%;border:1.5px solid #ffae1f;opacity:0;animation:ring 2.8s ease-out infinite}
+.splash .ring:nth-child(2){animation-delay:1.6s}.splash .ring:nth-child(3){animation-delay:2.3s}
+.splash .ring:nth-child(1){animation-delay:.9s}
+@keyframes ring{0%{transform:scale(.5);opacity:.8}100%{transform:scale(4.2);opacity:0}}
+.lamp{width:190px;height:190px;position:relative;overflow:visible}
+.lamp .bowl{animation:bowl .8s cubic-bezier(.2,1.4,.4,1) both;transform-origin:100px 150px}
+.lamp .flame{transform-origin:100px 108px;animation:ignite .8s .65s cubic-bezier(.2,1.6,.4,1) both,flick 1.4s 1.5s ease-in-out infinite}
+.lamp .glow{transform-origin:100px 80px;animation:glow 1.2s .8s both}
+.lamp .arc{stroke-dasharray:420;stroke-dashoffset:420;animation:arc 1.4s .2s ease-out forwards}
+@keyframes bowl{from{transform:translateY(40px) scale(.6);opacity:0}}
+@keyframes ignite{from{transform:scale(0);opacity:0}}
+@keyframes flick{30%{transform:scale(.95,1.07) rotate(-3deg)}65%{transform:scale(1.04,.96) rotate(2deg)}}
+@keyframes glow{from{transform:scale(0);opacity:0}}
+@keyframes arc{to{stroke-dashoffset:0}}
+.word{font-size:54px;font-weight:800;letter-spacing:3px;margin-top:26px;display:flex}
+.word span{animation:up2 .6s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes up2{from{transform:translateY(34px);opacity:0}}
+.splash .sub{animation:up2 .6s 1.7s both;color:#c3caf4;max-width:270px;font-size:16px}
+.splash .hi{animation:up2 .6s 1.95s both;color:var(--marigold);font-size:18px;margin-top:14px;font-weight:600}
+.loader{position:absolute;bottom:70px;width:150px;height:4px;border-radius:4px;background:#ffffff1f;overflow:hidden}
+.loader i{display:block;height:100%;background:var(--marigold);animation:grow2 3.8s linear forwards;width:100%}
+@keyframes grow2{from{width:0}}
+.onb{height:100%;display:flex;flex-direction:column}
+.onb .vis{height:500px;position:relative;border-radius:0 0 50% 50%/0 0 44px 44px;overflow:hidden}
+.onb .copy{padding:26px 28px 0;flex:1}
+.onb h1{font-size:31px;line-height:1.1;font-weight:750}
+.onb p{color:var(--mute);margin-top:10px;font-size:16px}
+.onb .ft{display:flex;align-items:center;gap:14px;padding:0 24px 34px}
+.onb .ft .btn{width:auto;padding:0 28px;margin-left:auto}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:.35s}.dots i.on{width:28px;background:var(--accent)}
+.skip{position:absolute;right:18px;top:56px;color:#fff;background:#0005;padding:6px 15px;border-radius:30px;z-index:3;font-weight:600;font-size:14px}
+.role{display:flex;gap:14px;align-items:center;width:calc(100% - 32px);margin:0 16px 12px;border-radius:24px;padding:17px;color:#fff;transition:transform .15s}
+.role:active{transform:scale(.97)}
+.role .ic{background:#ffffff26;color:#fff;width:52px;height:52px;border-radius:17px}
+.role .tx{flex:1}.role b{display:block;font-size:18px;line-height:1.2}.role small{opacity:.85;font-size:13px;display:block;margin-top:3px}
+.still *{animation:none!important;transition:none!important}
+.still .lamp .arc,.still .seal svg{stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+@media(max-width:820px){
+ #shell{grid-template-columns:1fr}
+ #side{position:fixed;inset:0 60px 0 0;z-index:90;transform:translateX(-105%);transition:.3s}
+ #side.open{transform:none;box-shadow:0 0 0 100vw #0008}
+ #sideToggle{display:block;position:fixed;right:0;top:42%;z-index:95;background:var(--marigold);color:#231700;padding:12px 6px;border-radius:12px 0 0 12px;writing-mode:vertical-rl;font-weight:700;font-size:13px}
+ #overview{padding:16px}
+}
+@media(max-width:500px){
+ #frame{background:none;box-shadow:none;padding:0;border-radius:0;transform:none!important;width:100vw;height:100dvh}
+ #phoneWrap{width:100vw!important;height:100dvh!important}
+ #frame>.phone{width:100%;height:100%;border-radius:0}
+ #frame #status{visibility:hidden}
+}
+.ovtabs{position:absolute;inset:0;display:flex;padding:0 14px}
+.ovtabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;color:#a9b0da;font-size:11.5px;gap:3px}
+.ovtabs button.on{color:#fff;font-weight:700}.ovtabs button.on svg{transform:translateY(-27px);color:#241600}
+.calm .bar i,.calm .chart i,.calm .rot span,.calm .pass,.calm .seal{animation:none}
+.calm .seal svg{stroke-dashoffset:0;animation:none}
+.thumb .confetti{display:none}
+.phone[data-theme=dark]{--atext:#c3c8ff}
+.phone[data-theme=dark][data-role=donor]{--atext:#ff9dbf}
+.phone[data-theme=dark][data-role=seeker]{--atext:#a9c2ff}
+.phone[data-theme=dark][data-role=field]{--atext:#72dcbb}
+.phone[data-theme=dark] :is(.ic:not(.m,.g,.r,.b),.pill:not(.m,.g,.r,.b,.n),.btn.soft,h3 button,.drop:not(.done),.qty button){color:var(--atext)}
+.phone[data-theme=dark] .tile.fill .ic{color:#fff}
+.phone[data-theme=dark] .btn.line{border-color:#3b4272}
+.dock .btn.soft:last-child:not(:only-child){flex:0 0 116px}
+.phone[data-theme=dark] .tile.sun .ic{color:#3d2800}
+</style>
+</head>
+<body>
+<button id="sideToggle">All screens</button>
+<div id="shell">
+<aside id="side">
+<h1>LOHWS app mockup</h1>
+<p>Light of Human Welfare Society. Tap through the phone, or jump to any screen below. All data is sample data.</p>
+<div class="seg-side"><button data-r="donor">Donor</button><button data-r="seeker">Needs help</button><button data-r="field">Field team</button><button data-r="admin">Super admin</button></div>
+<div class="seg-side"><button id="ovBtn" style="grid-column:1/-1">View all screens</button><button id="replay">Replay splash</button><button id="dm">Light / dark</button><button id="reset" style="grid-column:1/-1">Reset demo data</button></div>
+<nav id="nav"></nav>
+</aside>
+<main id="stage">
+<div id="phoneWrap"><div id="frame"><div class="phone" id="phone">
+<div id="status"><span>9:41</span><span class="isl"></span><span class="sys"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i><b></b></span></div>
+<div id="view"></div>
+<div id="tabbar" class="hide"><svg class="bg"><path id="notch"/></svg><div id="orb"></div><nav id="tabs" aria-label="Main"></nav></div>
+<div id="scrim"></div><div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div><div id="homebar"></div>
+</div></div></div>
+<div id="overview"></div>
+</main>
+</div>
+<script>
+const P = {
+ home:'M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10', heart:'M12 20s-8-4.8-8-10.8A4.4 4.4 0 0 1 12 6.7a4.4 4.4 0 0 1 8 2.5C20 15.2 12 20 12 20Z',
+ plus:'M12 5v14M5 12h14', list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c.8-4 4-6 8-6s7.200 2 8 6',
+ users:'M9 11a3.5 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM2.500 20c.6-3.500 3-5.500 6.500-5.500s5.900 2 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 6.500M18 15c2 .7 3.200 2.500 3.500 5',
+ bell:'M18 9a6 6 0 0 0-12 0c0 6-2.500 7-2.500 7h17S18 15 18 9ZM10 20a2.200 2.200 0 0 0 4 0', back:'M15 5l-7 7 7 7', chev:'M9 5l7 7-7 7', check:'M5 12.500 10 17.500 19 7',
+ x:'M6 6l12 12M18 6 6 18', pin:'M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21ZM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z',
+ cam:'M4 8h3l2-3h6l2 3h3v11H4ZM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7Z', video:'M3 7h12v10H3ZM15 11l6-3v8l-6-3', doc:'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6',
+ shield:'M12 3l8 3v6c0 5-3.500 7.800-8 9-4.500-1.200-8-4-8-9V6ZM8.500 12l2.500 2.500 4.500-5', lock:'M6 11h12v10H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+ gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2.500v3M12 18.500v3M21.500 12h-3M5.500 12h-3M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100M18.700 18.700l-2.100-2.100M7.400 7.400 5.300 5.300',
+ box:'M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500ZM3.500 7.500 12 12l8.500-4.500M12 12v9', truck:'M2.500 6h12v11h-12ZM14.500 10h4l3 3.500V17h-7M7 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17.500 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+ rupee:'M7 5h11M7 9.500h11M7 5c8 0 8 9 0 9l8 6', chart:'M4 20V4M4 20h16M8 16v-5M12.500 16V7M17 16v-8', phone:'M5 4h4l2 5-2.500 1.500a12 12 0 0 0 5 5L15 13l5 2v4c0 1-1 2-2 2C10 20.500 3.500 14 3 6c0-1 1-2 2-2Z',
+ globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
+ help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01', info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v6M12 7.500h.01',
+ out:'M10 4H5v16h5M14 8l5 4-5 4M19 12H9', search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500', down:'M12 4v11M7 11l5 5 5-5M5 20h14', share:'M12 15V4M8 7.500 12 3.500l4 4M5 12v8h14v-8',
+ alert:'M12 4 2.500 20h19ZM12 10v4M12 17h.01', clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3.500 2', gift:'M4 11h16v10H4ZM3 7h18v4H3ZM12 7v14M12 7C9 7 7 6 7 4.500S9.500 2.500 12 7c2.500-4.500 5-4 5-2.500S15 7 12 7Z',
+ book:'M12 6C10 4.500 7 4 4 4.500v14c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-14c-3-.5-6 0-8 1.500ZM12 6v14', card:'M3 6h18v12H3ZM3 10h18M7 14h4', bank:'M3 10 12 4l9 6ZM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18',
+ snow:'M3 12c3-3 6-3 9 0s6 3 9 0M3 7c3-3 6-3 9 0s6 3 9 0M3 17c3-3 6-3 9 0s6 3 9 0', med:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z', pen:'M4 20l1-4.500L16 4.500 19.500 8 8.500 19ZM14 6.500 17.500 10',
+ image:'M4 5h16v14H4ZM4 16l5-5 4 4 3-3 4 4M15.500 9.500h.01', badge:'M6 3h12v18H6ZM12 13a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM8.500 18c.5-2 2-3 3.500-3s3 1 3.500 3', pause:'M8 5v14M16 5v14', grid:'M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z'
+};
+const ic = n => `<svg class="i ${n==='chev'?'chev':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.info}"/></svg>`;
+const inr = n => '₹' + Number(n||0).toLocaleString('en-IN');
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* original flat illustrations used wherever a real photo will go */
+function art(k,tall){
+ const T={med:['#F7C9D6','#C62A62','#7E1C46'],school:['#C9D8FA','#2B62E3','#17357F'],blanket:['#FFDC96','#E08A00','#27307A'],food:['#C5EADB','#0F8563','#0A4F3C'],home:['#D5D3F4','#5057B8','#27307A']}[k]||['#C9D8FA','#2B62E3','#17357F'];
+ const [a,b,c]=T;
+ const S={
+  med:`<rect x="138" y="62" width="124" height="118" rx="10" fill="#fff"/><path d="M186 82h28v20h20v28h-20v20h-28v-20h-20v-28h20z" fill="${b}"/><circle cx="92" cy="106" r="20" fill="${c}"/><path d="M58 180c0-36 15-52 34-52s34 16 34 52z" fill="${b}"/><circle cx="305" cy="128" r="15" fill="${c}"/><path d="M280 180c0-27 11-38 25-38s25 11 25 38z" fill="#fff"/>`,
+  school:`<path d="M70 150 200 118l130 32v30H70z" fill="#fff"/><path d="M200 118v62" stroke="${b}" stroke-width="4"/><path d="M95 150l85-20M95 165l85-20M220 130l85 20M220 145l85 20" stroke="${a}" stroke-width="5"/><circle cx="200" cy="55" r="22" fill="${c}"/><path d="M162 116c0-30 17-40 38-40s38 10 38 40z" fill="${b}"/><path d="M300 50l35 14-35 14-35-14z" fill="${c}"/>`,
+  blanket:`<rect x="86" y="112" width="228" height="26" rx="13" fill="${b}"/><rect x="100" y="138" width="228" height="26" rx="13" fill="${c}"/><rect x="74" y="164" width="228" height="26" rx="13" fill="#fff"/><path d="M120 112V60q0-20 20-20h110q20 0 20 20v52z" fill="#fff" opacity=".75"/><path d="M120 70h150M120 90h150" stroke="${b}" stroke-width="7"/>`,
+  food:`<path d="M112 90h92l12 90H100z" fill="#fff"/><path d="M130 90q28-52 56 0" fill="none" stroke="${c}" stroke-width="7"/><circle cx="158" cy="135" r="17" fill="${b}"/><path d="M235 120h80v60h-80z" fill="${c}"/><circle cx="256" cy="105" r="17" fill="#FFAE1F"/><circle cx="292" cy="102" r="20" fill="${b}"/>`,
+  home:`<path d="M96 180v-72l64-46 64 46v72z" fill="#fff"/><path d="M84 112l76-56 76 56" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="143" y="135" width="34" height="45" rx="4" fill="${b}"/><circle cx="276" cy="114" r="18" fill="${c}"/><path d="M247 180c0-32 13-45 29-45s29 13 29 45z" fill="${b}"/><circle cx="325" cy="141" r="11" fill="#fff"/><path d="M308 180c0-18 8-26 17-26s17 8 17 26z" fill="${c}"/>`
+ }[k]||'';
+ return `<svg class="art" viewBox="${tall?'50 -150 300 370':'0 0 400 180'}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sample ${k} picture"><rect x="-200" y="-300" width="800" height="600" fill="${a}"/><circle cx="${tall?290:345}" cy="${tall?-55:30}" r="52" fill="#fff" opacity=".4"/>${tall?`<path d="M-200 180H600V300H-200Z" fill="${c}"/>`:''}${S}</svg>`;
+}
+
+const fresh = () => ({
+ theme:'light', lang:'en', large:false, still:false, role:'donor', onb:0, mobile:'', otp:'', tries:3, userName:'Anita Verma', filter:'All', q:'', seg:{}, area:'All areas',
+ tog:{push:true,sms:true,whatsapp:true,email:false,drive:true,lock:false,bio:true,anon:false,saver:false,online:true},
+ requests:[
+  {id:'LOHWS-REQ-2026-0842',mine:1,name:'Sunita Bai',area:'Ranjhi',landmark:'Near Ranjhi bus stand, opposite government school',type:'goods',title:'Winter blankets and school shoes',items:['2 fleece blankets','1 pair school shoes, size 5','4 notebooks'],status:1,route:'ngo',story:'My husband lost his daily-wage work last month. Nights are cold and my daughter goes to school in torn shoes.',when:'24 Nov',officer:'Priya Tiwari'},
+  {id:'LOHWS-REQ-2026-0839',mine:1,name:'Sunita Bai',area:'Ranjhi',landmark:'Near Ranjhi bus stand',type:'goods',title:'Monthly food ration kit',items:['1 grocery kit'],status:2,done:1,route:'ngo',story:'Ration support for a family of four.',when:'2 Nov',officer:'Priya Tiwari'},
+  {id:'LOHWS-REQ-2026-0851',name:'Aman Yadav',area:'Adhartal',landmark:'Behind Adhartal lake temple',type:'service',title:'Class 12 school fees',items:['Term fee ₹8,400'],status:0,route:'admin',story:'Fee must be paid before board exam forms close.',when:'28 Nov'},
+  {id:'LOHWS-REQ-2026-0848',name:'Kamla Devi',area:'Garha',landmark:'Garha market, lane beside the flour mill',type:'service',title:'Medicines after surgery',items:['One month of prescribed medicines'],status:1,route:'admin',story:'Recovering after surgery and unable to work.',when:'27 Nov'},
+  {id:'LOHWS-REQ-2026-0846',name:'Imran Khan',area:'Ranjhi',landmark:'Water tank road, house 14',type:'goods',title:'School bags for two children',items:['2 school bags','8 notebooks'],status:0,route:'ngo',story:'Both children share one torn bag.',when:'26 Nov'}
+ ],
+ funds:[
+  {id:'LOHWS-FUND-2026-0113',title:'Help Ramesh’s daughter with surgery costs',name:'Ramesh Patel',area:'Ranjhi',cat:'Medical',art:'med',goal:50000,raised:31000,donors:46,days:12,status:'live',story:'My nine-year-old daughter needs surgery that the hospital estimates at ₹50,000. We have used our savings on tests and medicines. The money will be paid directly to the hospital against the bill.'},
+  {id:'LOHWS-FUND-2026-0109',title:'Keep Pooja in nursing college',name:'Pooja Sahu',area:'Adhartal',cat:'Education',art:'school',goal:36000,raised:22500,donors:31,days:20,status:'live',story:'I am in my second year of nursing. My father’s income cannot cover this year’s fee. Payment goes straight to the college.'},
+  {id:'LOHWS-FUND-2026-0107',title:'Rebuild a roof lost to heavy rain',name:'Geeta Barman',area:'Garha',cat:'Emergency',art:'home',goal:28000,raised:9800,donors:14,days:9,status:'live',story:'Our roof collapsed and the family of five is staying with neighbours. Funds cover sheets and labour.'},
+  {id:'LOHWS-FUND-2026-0118',mine:1,title:'Treatment for my mother’s fracture',name:'Sunita Bai',area:'Ranjhi',cat:'Medical',art:'med',goal:18000,raised:0,donors:0,days:30,status:'info',story:'My mother fell and needs a plaster and follow-up care.',reason:'Please upload a clear photo of the hospital estimate.'},
+  {id:'LOHWS-FUND-2026-0121',title:'Coaching fees for entrance exam',name:'Rohit Kol',area:'Adhartal',cat:'Education',art:'school',goal:15000,raised:0,donors:0,days:25,status:'review',story:'I want to prepare for the polytechnic entrance exam.'}
+ ],
+ donations:[{no:'SAMPLE-0457',amt:1000,to:'Keep Pooja in nursing college',date:'18 Nov 2026',method:'UPI'},{no:'SAMPLE-0402',amt:500,to:'Winter blanket drive',date:'2 Nov 2026',method:'UPI'},{no:'SAMPLE-0311',amt:2100,to:'Where it is needed most',date:'14 Oct 2026',method:'Card'}],
+ pledges:[{id:'PL-221',who:'Anita Verma',item:'Blankets',qty:10,mode:'Pickup',status:'Waiting'},{id:'PL-219',who:'Vikas Jain',item:'School kits',qty:25,mode:'Drop-off',status:'Waiting'},{id:'PL-214',who:'Meena Stores',item:'Grocery kits',qty:12,mode:'Drop-off',status:'In stock',ok:12,bad:0}],
+ stock:[{n:'Blankets',q:1250,i:'snow',max:1600},{n:'School kits',q:320,i:'book',max:600},{n:'Grocery kits',q:86,i:'box',max:300},{n:'Warm clothes',q:540,i:'gift',max:900}],
+ drives:[
+  {id:'DR-31',n:'Railway station night blanket drive',date:'Tonight, 9:30 pm',item:'Blankets',plan:120,status:'Out for delivery',people:[{n:'Shyam Lal',s:1},{n:'Radha Bai',s:1},{n:'Name not given, platform 4',s:0}]},
+  {id:'DR-29',n:'Garha school kit distribution',date:'5 Dec, 11:00 am',item:'School kits',plan:60,status:'Planned',people:[]}],
+ ngos:[{n:'Narmada Seva Samiti',a:'Adhartal',s:'Waiting'},{n:'Garha Jan Sahyog',a:'Garha',s:'Active'},{n:'Ranjhi Youth Collective',a:'Ranjhi',s:'Active'},{n:'Sample Relief Trust',a:'Katni',s:'Suspended'}],
+ txns:[{u:'UPI 4821',a:1000,r:'SAMPLE-0457',m:1},{u:'UPI 4807',a:500,r:'SAMPLE-0456',m:1},{u:'Card 2210',a:2500,r:'SAMPLE-0455',m:1},{u:'UPI 4793',a:750,r:null,m:0}],
+ audit:[{t:'Today, 2:10 pm',w:'Field officer Priya Tiwari',d:'Added visit photos to LOHWS-REQ-2026-0842'},{t:'Today, 11:05 am',w:'Super admin',d:'Published campaign LOHWS-FUND-2026-0107'},{t:'Yesterday, 6:40 pm',w:'Field team',d:'Dispatched 120 blankets for drive DR-31'},{t:'28 Nov, 4:15 pm',w:'Super admin',d:'Asked for more information on LOHWS-FUND-2026-0118'}],
+ payouts:[{fid:'LOHWS-FUND-2026-0109',amt:22500,bill:'College fee receipt 2210',date:'21 Nov 2026',proof:1,note:'First instalment paid directly to the college.'}],
+ batches:[{id:'B-101',item:'Blankets',qty:500,source:'Meena Stores',date:'20 Nov 2026',condition:'Good',damaged:0},{id:'B-099',item:'School kits',qty:120,source:'Vikas Jain',date:'18 Nov 2026',condition:'Good',damaged:0},{id:'B-097',item:'Grocery kits',qty:60,source:'Local drive',date:'12 Nov 2026',condition:'Mixed',damaged:4}],
+ read:{},
+ req:{type:'goods',house:'',area:'Ranjhi',city:'',district:'',state:'',landmark:'',items:{},amount:'',service:'School or college fee',story:'',id:0,bill:0,video:0,route:'ngo'},
+ fund:{name:'',mobile:'',verified:0,address:'',photos:0,story:'',amount:'',cat:'Medical',date:'',proof:0,video:0},
+ give:{amt:500,name:'',mobile:'',email:'',to:'Where it is needed most',fid:null,app:'GPay'},
+ pledge:{Blankets:2,'School kits':0,'Grocery kits':0,mode:'Pickup',address:''},
+ visit:{note:'',photos:0,rec:''}, qc:{ok:null}, vol:{name:'',area:'Ranjhi',skill:{}}, reason:'', payout:{amount:'',bill:'',proof:0}
+});
+let S = fresh();
+const KEY='lohws-mock-v1';
+try{const p=JSON.parse(localStorage.getItem(KEY)); if(p){['theme','lang','large','still'].forEach(k=>{if(p[k]!==undefined)S[k]=p[k]});}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({theme:S.theme,lang:S.lang,large:S.large,still:S.still}))}catch(e){}};
+const log=(w,d)=>S.audit.unshift({t:'Just now',w,d});
+
+/* shared pieces */
+const topbar = (t,right='') => `<div class="top"><button class="ib" data-act="back" aria-label="Back">${ic('back')}</button><h2>${t}</h2>${right}</div>`;
+const big = (t,right='') => `<div class="big"><h2>${t}</h2>${right}</div>`;
+const bell = () => `<button class="ib" data-go="notifications" aria-label="Notifications">${ic('bell')}${S.read[S.role]?'':'<span class="dot"></span>'}</button>`;
+const row = (o) => `<${o.go||o.act?'button':'div'} class="row ${o.cls||''}" ${o.go?`data-go="${o.go}" data-p="${o.p??''}"`:''} ${o.act?`data-act="${o.act}" data-a="${o.a??''}"`:''}>${o.i?`<span class="ic ${o.c||''}">${ic(o.i)}</span>`:o.av?`<span class="av s">${o.av}</span>`:''}<span class="tx"><b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}</span>${o.end!==undefined?`<span class="end">${o.end}</span>`:o.go?ic('chev'):''}</${o.go||o.act?'button':'div'}>`;
+const list = rows => `<div class="list">${rows.join('')}</div>`;
+const empty = (i,t,s) => `<div class="empty"><div class="ic">${ic(i)}</div><b>${t}</b><p>${s}</p></div>`;
+const bar = (v,m) => `<div class="bar"><i style="--w:${Math.min(100,Math.round(v/m*100))}%"></i></div>`;
+const btn = (t,attrs,cls='') => `<button class="btn ${cls}" ${attrs}>${t}</button>`;
+const dock = h => `<div class="dock">${h}</div>`;
+const note = (t,i='info',c='') => `<div class="note ${c}">${ic(i)}<span>${t}</span></div>`;
+const field = (label,path,ph,o={}) => { const v=get(path); return `<div class="field"><label>${label}${o.req?' <em>*</em>':''}</label>${o.area?`<textarea class="inp" data-bind="${path}" placeholder="${ph}">${esc(v)}</textarea>`:`<input class="inp" data-bind="${path}" value="${esc(v)}" placeholder="${ph}" type="${o.type||'text'}" ${o.mode?`inputmode="${o.mode}"`:''} ${o.max?`maxlength="${o.max}"`:''}>`}</div>`; };
+const chips = (opts,path,wrap) => `<div class="chips ${wrap?'wrap':''}">${opts.map(o=>`<button class="chip ${get(path)==o?'on':''}" data-act="set" data-a="${path}|${o}">${o}</button>`).join('')}</div>`;
+const seg = (key,opts) => { const cur=S.seg[key]||opts[0]; return `<div class="seg">${opts.map(o=>`<button class="${cur===o?'on':''}" data-act="set" data-a="seg.${key}|${o}">${o}</button>`).join('')}</div>`; };
+const upload = (path,i,t,s) => get(path) ? `<button class="drop done" data-act="flip" data-a="${path}"><span class="ic g">${ic('check')}</span><span>${t}<small>Added. Tap to remove.</small></span></button>` : `<button class="drop" data-act="upload" data-a="${path}">${ic(i)}<span>${t}<small>${s}</small></span></button>`;
+const sw = (key,t,s,i) => `<button class="row ${S.tog[key]?'on':''}" role="switch" aria-checked="${!!S.tog[key]}" data-act="tog" data-a="${key}">${i?`<span class="ic">${ic(i)}</span>`:''}<span class="tx"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="sw"></span></button>`;
+const STAT = {review:['m','Under review'],info:['m','Needs more info'],live:['g','Live'],frozen:['r','Frozen'],rejected:['r','Rejected']};
+const fpill = f => `<span class="pill ${STAT[f.status][0]}">${STAT[f.status][1]}</span>`;
+const STEPS=['Submitted','Under verification','Approved','Aid delivered'];
+const rpill = r => r.rejected?'<span class="pill r">Rejected</span>':r.info?'<span class="pill m">Needs more info</span>':`<span class="pill ${['n','m','b','g'][r.status]}">${r.done?'Closed':STEPS[r.status]}</span>`;
+const campaign = f => `<button class="camp" data-go="campaign" data-p="${f.id}"><div class="ph">${art(f.art)}<span class="pill g">${ic('shield')}LOHWS verified</span></div><div class="bd"><h4>${esc(f.title)}</h4><p class="muted small">${esc(f.name)}, ${f.area}</p><div style="margin-top:11px">${bar(f.raised,f.goal)}</div><div class="amt"><span><b>${inr(f.raised)}</b> of ${inr(f.goal)}</span><span>${f.days} days left</span></div></div></button>`;
+const webcamp = f => campaign(f).replace('data-go="campaign"','data-go="webcampaign"');
+const proofBlock = f => {const ps=S.payouts.filter(x=>x.fid===f.id);return ps.length?`<h3>Where the money went</h3><div class="card">${ps.map(x=>`<div class="proof"><div class="ph">${art(f.art)}</div><div style="flex:1;min-width:0"><b>${inr(x.amt)} paid</b><small class="muted">${esc(x.bill)}, ${x.date}</small><p class="small" style="margin-top:4px">${esc(x.note)}</p></div></div>`).join('')}</div>`:''};
+const byId = (arr,id) => arr.find(x=>x.id===id) || arr[0];
+function get(path){return path.split('.').reduce((o,k)=>o?.[k],S)}
+function put(path,v){const k=path.split('.'),l=k.pop(),o=k.reduce((o,k)=>o[k],S);o[l]=v}
+const SCREENS={};
+const def=(id,label,group,opts,render)=>SCREENS[id]={id,label,group,...opts,render};
+
+const LAMP = `<svg class="lamp" viewBox="0 0 200 200" aria-hidden="true">
+<path class="arc" d="M35 150V92a65 65 0 0 1 130 0v58" fill="none" stroke="#6971c9" stroke-width="2.5" stroke-linecap="round"/>
+<circle class="glow" cx="100" cy="80" r="46" fill="#FFAE1F" opacity=".16"/>
+<g class="flame"><path d="M100 38C121 66 128 82 122 96c-4 9-12 13-22 13s-18-4-22-13c-6-14 1-30 22-58Z" fill="#FFAE1F"/><path d="M100 68c10 14 13 22 10 29-2 4-5 6-10 6s-8-2-10-6c-3-7 0-15 10-29Z" fill="#FFF1C9"/></g>
+<g class="bowl"><path d="M48 118h104c-3 28-25 44-52 44s-51-16-52-44Z" fill="#E2557F"/><path d="M48 118h104l-2 9H50Z" fill="#fff" opacity=".85"/><path d="M74 170h52" stroke="#FFAE1F" stroke-width="7" stroke-linecap="round"/></g></svg>`;
+
+def('splash','Splash screen','Getting started',{dark:1},()=>`<div class="night splash" data-act="skipSplash"><i class="ring"></i><i class="ring"></i><i class="ring"></i>${LAMP}
+<div class="word">${[...'LOHWS'].map((c,i)=>`<span style="animation-delay:${1+i*.09}s">${c}</span>`).join('')}</div>
+<p class="sub">Light of Human Welfare Society</p><p class="hi" lang="hi">सेवा ही हमारा संकल्प</p><div class="loader"><i></i></div></div>`);
+
+const ONB=[
+ ['blanket','Give help that you can see','Pick a verified need, pay by UPI or card, and follow it with photos from the ground.','#161C4A'],
+ ['school','Ask for help without paperwork stress','Log in with your mobile number, tell your story and add photos. No password needed.','#161C4A'],
+ ['home','Every case is checked first','LOHWS volunteers verify requests in person before anything is published or delivered.','#161C4A']];
+def('onboarding','Onboarding','Getting started',{dark:1},()=>{const [k,t,s]=ONB[S.onb];return `<div class="onb"><button class="skip" data-go="language">Skip</button><div class="vis">${art(k,1)}</div><div class="copy"><h1>${t}</h1><p>${s}</p></div><div class="ft"><div class="dots">${ONB.map((_,i)=>`<i class="${i===S.onb?'on':''}"></i>`).join('')}</div>${btn(S.onb<2?'Next':'Get started','data-act="onbNext"')}</div></div>`});
+
+def('language','Choose language','Getting started',{dock:1},()=>`${topbar('')}<p class="lead">Choose your language<small lang="hi">अपनी भाषा चुनें</small></p>
+${[['en','English','Use the app in English'],['hi','हिन्दी','ऐप को हिन्दी में चलाएँ']].map(([v,t,s])=>`<button class="opt ${S.lang===v?'on':''}" data-act="set" data-a="lang|${v}"><span class="radio"></span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`).join('')}
+${dock(btn('Continue','data-go="roles"'))}`);
+
+def('roles','Choose your role','Getting started',{},()=>`<div class="big" style="padding-bottom:20px"><h2>How will you use LOHWS?</h2></div>
+${[['donor','heart','I want to give','Donate money or goods and track the impact','#C62A62'],['seeker','gift','I need help','Request aid or start a fundraiser','#2B62E3'],['field','users','I am on the field team','Visits, inventory and distribution','#0F7F60'],['admin','shield','I am an administrator','Approvals, finance and oversight','#27307A']].map(([r,i,t,s,c])=>`<button class="role" style="background:${c}" data-act="pickRole" data-a="${r}"><span class="ic">${ic(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span>${ic('chev')}</button>`).join('')}
+<div class="pad" style="margin-top:10px">${btn('Give once as a guest','data-act="guest"','line')}</div>`);
+
+def('login','Mobile login','Getting started',{dock:1},()=>{const staff=S.role==='field'||S.role==='admin';return `${topbar('')}<p class="lead">${staff?'Staff sign in':'Enter your mobile number'}<small>We send a 6-digit code by SMS from LOHWS. ${staff?'Only numbers approved by LOHWS can sign in.':'No password to remember.'}</small></p>
+<div class="field"><label>Mobile number</label><div class="joined"><input class="inp pre" value="+91" readonly aria-label="Country code"><input class="inp" data-bind="mobile" value="${esc(S.mobile)}" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div></div>
+<div class="pad"><button class="chip" data-act="sampleMobile">Use a demo number</button></div>
+${note('Your number stays private. Only LOHWS verifiers can see it.','lock')}
+${dock(btn('Send code','data-act="sendOtp"'))}`});
+
+def('otp','Verify OTP','Getting started',{dock:1},p=>`${topbar('')}<p class="lead">Enter the code<small>Sent to +91 ${esc(p==='fund'?S.fund.mobile:S.mobile)||'98XXXXXX10'}. It expires in a few minutes.</small></p>
+<div class="otp" id="otpBox">${[0,1,2,3,4,5].map(i=>`<span class="${S.otp[i]?'f':i===S.otp.length?'cur':''}">${S.otp[i]||''}</span>`).join('')}<input id="otpIn" inputmode="numeric" maxlength="6" value="${S.otp}" aria-label="6 digit code" autocomplete="one-time-code"></div>
+<div class="pad center" style="margin-top:18px"><button class="chip" data-act="fillOtp">Demo SMS: tap to fill 482173</button><p class="muted small" style="margin:18px 0 10px">Attempts left: <b>${S.tries}</b></p><button class="btn sm line" id="resend" style="display:inline-flex" data-act="resend" disabled>Resend in <span id="timer">30</span> s</button></div>
+${dock(btn('Verify',`data-act="verify" data-a="${p||''}"`))}`);
+
+/* shared account screens */
+def('notifications','Notifications','Shared',{},()=>{const N={
+ donor:[['image','g','Photos from the blanket drive','Your ₹500 helped on 12 November.','impact'],['heart','','Ramesh’s campaign passed 60%','₹19,000 still needed.','campaign'],['doc','m','Receipt ready','SAMPLE-0457 can be downloaded.','history']],
+ seeker:[['alert','m','More information needed','Add a clear hospital estimate.','fundstatus'],['users','g','A volunteer will visit','Priya Tiwari, tomorrow between 11 and 1.','track'],['check','b','Request received','LOHWS-REQ-2026-0842','track']],
+ field:[['pin','','New visit assigned','Imran Khan, Ranjhi','case'],['box','m','Pledge waiting for check','10 blankets from Anita Verma','pledges'],['truck','g','Drive starts at 9:30 pm','Railway station, 120 blankets','manifest']],
+ admin:[['alert','r','Bank entry without receipt','UPI 4793, ₹750','finance'],['doc','m','2 applications waiting','Direct submissions','approvals'],['shield','','NGO documents uploaded','Narmada Seva Samiti','ngos']]}[S.role];
+ return `${topbar('Notifications',`<button class="btn sm soft" data-act="markRead">Mark read</button>`)}${list(N.map(n=>row({i:n[0],c:n[1],t:n[2],s:n[3],go:n[4]})))}`});
+
+const PROF={donor:['Anita Verma','Donor since 2024','AV'],seeker:['Sunita Bai','Verified mobile, Ranjhi','SB'],field:['Priya Tiwari','Field officer, Ranjhi and Adhartal','PT'],admin:['Santosh Paraste','Founder, super admin','SP']};
+def('profile','Profile','Shared',{tab:1},()=>{const [n,s,a]=PROF[S.role];const extra={
+ donor:[row({i:'doc',t:'Donations and receipts',go:'history'}),row({i:'gift',t:'Pledge goods',go:'pledge'}),row({i:'badge',t:'Volunteer with us',s:'Get a digital volunteer pass',go:'volunteer'}),row({i:'image',t:'Stories and gallery',go:'gallery'})],
+ seeker:[row({i:'list',t:'My requests',go:'requests'}),row({i:'heart',t:'My fundraiser',go:'fundstatus'}),row({i:'phone',t:'Blood donation helpline',s:'Jabalpur volunteers',act:'toast',a:'Helpline number will be added by LOHWS'})],
+ field:[row({i:'badge',t:'My volunteer pass',go:'pass'}),row({i:'truck',t:'Distribution drives',go:'dispatch'}),row({i:'box',t:'Pledge intake',go:'pledges'})],
+ admin:[row({i:'users',t:'Team and roles',go:'team'}),row({i:'shield',t:'Partner NGOs',go:'ngos'}),row({i:'clock',t:'Audit log',go:'audit'})]}[S.role];
+ return `${big('Profile',`<button class="ib" data-go="settings" aria-label="Settings">${ic('gear')}</button>`)}
+<div class="card" style="display:flex;gap:14px;align-items:center;margin-top:8px"><span class="av" style="width:60px;height:60px;font-size:21px">${a}</span><div style="flex:1"><b style="font-size:19px">${n}</b><p class="muted small">${s}</p></div><button class="ib" data-go="editprofile" aria-label="Edit profile">${ic('pen')}</button></div>
+<h3>Your space</h3>${list(extra)}
+<h3>Account</h3>${list([row({i:'gear',t:'Settings',go:'settings'}),row({i:'users',t:'Switch role',s:'Demo: see another workspace',act:'roleSheet'}),row({i:'help',t:'Help and support',go:'help'}),row({i:'info',t:'About LOHWS',go:'about'}),row({i:'out',c:'r',t:'Log out',act:'logoutSheet'})])}`});
+
+def('editprofile','Edit profile','Shared',{dock:1},()=>{const [n]=PROF[S.role];return `${topbar('Edit profile')}<div class="center" style="margin-bottom:20px"><span class="av" style="width:92px;height:92px;font-size:30px;margin:0 auto 10px">${PROF[S.role][2]}</span><button class="btn sm soft" style="display:inline-flex" data-act="toast" data-a="Photo picker opens here">Change photo</button></div>
+<div class="field"><label>Full name</label><input class="inp" value="${n}"></div><div class="field"><label>Mobile number</label><input class="inp" value="+91 98XXXXXX10" readonly></div><div class="field"><label>Email for receipts</label><input class="inp" placeholder="name@example.com" type="email"></div><div class="field"><label>City</label><input class="inp" value="Jabalpur"></div>
+${dock(btn('Save changes','data-act="saveBack" data-a="Changes saved"'))}`});
+
+def('settings','Settings','Shared',{},()=>`${topbar('Settings')}<h3 style="margin-top:6px">Display</h3><div class="list">
+<button class="row ${S.theme==='dark'?'on':''}" role="switch" aria-checked="${S.theme==='dark'}" data-act="theme"><span class="ic">${ic('moon')}</span><span class="tx"><b>Dark mode</b></span><span class="sw"></span></button>
+<button class="row ${S.large?'on':''}" role="switch" aria-checked="${S.large}" data-act="flip" data-a="large"><span class="ic">${ic('search')}</span><span class="tx"><b>Larger text</b><small>Easier to read</small></span><span class="sw"></span></button>
+<button class="row ${S.still?'on':''}" role="switch" aria-checked="${S.still}" data-act="flip" data-a="still"><span class="ic">${ic('pause')}</span><span class="tx"><b>Reduce motion</b></span><span class="sw"></span></button>
+${row({i:'globe',t:'Language',s:S.lang==='en'?'English':'हिन्दी',go:'langset'})}</div>
+<h3>Preferences</h3>${list([row({i:'bell',t:'Notifications',go:'notifset'}),row({i:'lock',t:'Privacy and security',go:'privacy'}),sw('saver','Data saver','Load smaller photos','down')])}
+<h3>Support</h3>${list([row({i:'help',t:'Help and support',go:'help'}),row({i:'info',t:'About LOHWS',go:'about'}),row({i:'doc',t:'Terms and privacy policy',go:'terms'})])}
+<p class="center muted small" style="margin-top:22px">App version 1.0, design preview</p>`);
+def('langset','Language','Shared',{},()=>`${topbar('Language')}${[['en','English','English'],['hi','हिन्दी','Hindi']].map(([v,t,s])=>`<button class="opt ${S.lang===v?'on':''}" data-act="set" data-a="lang|${v}"><span class="radio"></span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`).join('')}${note('This preview translates the main labels. The final app will translate every screen.','globe')}`);
+def('notifset','Notification settings','Shared',{},()=>`${topbar('Notifications')}<h3 style="margin-top:6px">Send me updates by</h3>${list([sw('push','App notifications','','bell'),sw('sms','SMS','Request status and OTP','phone'),sw('whatsapp','WhatsApp','Receipts and photos','share'),sw('email','Email','Monthly summary','doc')])}<h3>About</h3>${list([sw('drive','New drives near me','Blanket, school and medical drives','pin')])}`);
+def('privacy','Privacy and security','Shared',{},()=>`${topbar('Privacy and security')}${list([sw('lock','App lock','Ask for a PIN on opening','lock'),sw('bio','Fingerprint or face unlock','','shield'),sw('anon','Give anonymously','Hide your name on campaign pages','user')])}
+${note('Aadhaar and BPL cards are encrypted and visible only to LOHWS verifiers. Phone numbers are never shown publicly.','shield')}
+<h3>Your data</h3>${list([row({i:'down',t:'Download my data',act:'toast',a:'Your data file is being prepared'}),row({i:'x',c:'r',t:'Delete my account',act:'deleteSheet'})])}`);
+def('help','Help and support','Shared',{},()=>`${topbar('Help and support')}<div class="tiles"><button class="tile" data-act="toast" data-a="Call button dials the LOHWS office"><span class="ic g">${ic('phone')}</span><span><b>Call us</b><small>10 am to 6 pm</small></span></button><button class="tile" data-act="toast" data-a="Opens WhatsApp chat with LOHWS"><span class="ic b">${ic('share')}</span><span><b>WhatsApp</b><small>Send a message</small></span></button></div>
+<h3>Common questions</h3><div class="list">${[['Do I need a password?','No. Your mobile number and a one-time code are enough.'],['Who can see my documents?','Only LOHWS verifiers. Donors never see your ID or phone number.'],['How long does verification take?','LOHWS will set the timeline. You can follow each step in the app.'],['Can I donate without an account?','Yes. Enter your name and mobile number, pay and get your receipt.'],['How is money paid out?','Donations are collected in the LOHWS account and paid against bills or invoices.']].map(q=>`<details class="faq"><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>`);
+def('about','About LOHWS','Shared',{},()=>`${topbar('About LOHWS')}<div class="card night" style="text-align:center;border:0">${LAMP.replace('class="lamp"','class="lamp" style="width:130px;height:130px"')}<h2>Light of Human Welfare Society</h2><p style="color:#c3caf4">Jabalpur, Madhya Pradesh</p></div>
+<div class="card" style="margin-top:12px"><div class="stats"><div><b>2016</b><small>Serving since</small></div><div><b>MP</b><small>Jabalpur</small></div><div><b>100%</b><small>Volunteer-run</small></div><div><b>₹0</b><small>Government funds</small></div></div></div>
+<h3>What we do</h3>${list([row({i:'book',t:'School coaching and supplies'}),row({i:'snow',c:'m',t:'Winter blanket distribution'}),row({i:'med',c:'r',t:'Blood donation helpline and medical aid'})])}
+<div class="pad btns" style="margin-top:16px">${btn('See stories and photos','data-go="gallery"','soft')}${btn('Public website','data-go="website"')}</div>`);
+def('terms','Terms and privacy','Shared',{},()=>`${topbar('Terms and privacy')}<div class="card"><b>How your information is used</b><p class="muted" style="margin:6px 0 16px">To verify requests, contact applicants and issue receipts. Final policy wording will be provided by LOHWS.</p><b>Donations and payouts</b><p class="muted" style="margin-top:6px">Funds are collected in the official society account and released against bills.</p></div>`);
+def('gallery','Stories and gallery','Shared',{},()=>`${topbar('Stories and gallery')}${chips(['All','School','Blankets','Medical'],'filter')}<div style="height:10px"></div>${[['school','School','Evening coaching','Children get after-school help with reading and maths.'],['blanket','Blankets','Night blanket distribution','Volunteers reach people sleeping near the station.'],['med','Medical','Blood donation helpline','Donors are connected with patients in Jabalpur.']].filter(x=>!['School','Blankets','Medical'].includes(S.filter)||x[1]===S.filter).map(x=>`<div class="camp"><div class="ph">${art(x[0])}</div><div class="bd"><h4>${x[2]}</h4><p class="muted small">${x[3]}</p></div></div>`).join('')}`);
+
+def('website','Public website','Public website',{},()=>{const hi=S.lang==='hi',T=(a,b)=>hi?b:a,live=S.funds.filter(f=>f.status==='live');return `<div class="webbar"><button class="ib" data-act="back" aria-label="Back">${ic('back')}</button><span class="url">lohws.netlify.app</span><button class="ib" data-act="toast" data-a="Public website preview" aria-label="Info">${ic('info')}</button></div>
+<div class="hero" style="padding:20px 20px 46px"><div class="who"><span class="av">LOHWS</span><div><small>${T('Light of Human Welfare Society','लाइट ऑफ़ ह्यूमन वेलफ़ेयर सोसाइटी')}</small><b>Jabalpur, Madhya Pradesh</b></div></div><h1>${T('We serve','हम सेवा करते हैं')}<span class="rot"><span>${hi?'बच्चों की':'children'}</span></span></h1><p>${T('Verified needs, open stories and direct giving.','जाँची हुई ज़रूरतें, खुली कहानियाँ और सीधा दान।')}</p><div class="seg" style="margin:14px 0 0"><button class="${S.lang==='en'?'on':''}" data-act="set" data-a="lang|en">English</button><button class="${S.lang==='hi'?'on':''}" data-act="set" data-a="lang|hi">हिन्दी</button></div></div>
+<div class="card lift"><div class="stats"><div><b>2016</b><small>${T('Serving since','सेवा से')}</small></div><div><b>MP</b><small>Jabalpur</small></div><div><b>100%</b><small>${T('Volunteer-run','स्वयंसेवक-संचालित')}</small></div><div><b>₹0</b><small>${T('Government funds','सरकारी फंड')}</small></div></div></div>
+<h3>${T('Live campaigns','जीवंत अभियान')} <button data-go="campaigns">${T('See all','सब देखें')}</button></h3><div class="hscroll">${live.map(webcamp).join('')}</div>
+<h3>${T('Ground stories','ज़मीनी कहानियाँ')}</h3>${[['school',T('Evening coaching','शाम की पढ़ाई')],['blanket',T('Blanket drive','कंबल वितरण')],['med',T('Blood donation helpline','रक्तदान हेल्पलाइन')]].map(([k,t])=>`<button class="camp" data-go="gallery"><div class="ph">${art(k)}</div><div class="bd"><h4>${t}</h4></div></button>`).join('')}
+<div class="pad btns" style="margin:16px 0 24px">${btn(ic('plus')+T('New fundraise request','नया फंडरेज़र अनुरोध'),'data-go="fundform"')}</div>`});
+
+def('webcampaign','Public campaign page','Public website',{dock:1},p=>{const f=byId(S.funds,p||'LOHWS-FUND-2026-0113');return `<div class="webbar"><button class="ib" data-act="back" aria-label="Back">${ic('back')}</button><span class="url">lohws.netlify.app/campaign</span><button class="ib" data-act="shareSheet" aria-label="Share">${ic('share')}</button></div>
+<div style="height:230px;position:relative">${art(f.art)}<button class="ib" style="position:absolute;top:52px;left:16px;background:#fff" data-act="back" aria-label="Back">${ic('back')}</button></div>
+<div class="card lift"><div style="display:flex;gap:6px;margin-bottom:9px"><span class="pill g">${ic('shield')}LOHWS verified</span><span class="pill">${f.cat}</span></div><h2 style="font-size:23px;line-height:1.18">${esc(f.title)}</h2><p class="muted small" style="margin:5px 0 14px">${esc(f.name)}, ${f.area}. Mobile verified.</p>${bar(f.raised,f.goal)}<div class="stats c3" style="margin-top:14px"><div><b style="color:var(--ok)">${inr(f.raised)}</b><small>of ${inr(f.goal)}</small></div><div><b>${f.donors}</b><small>donors</small></div><div><b>${f.days}</b><small>days left</small></div></div></div>
+<h3>The story</h3><p class="pad">${esc(f.story)}</p>${proofBlock(f)}
+${dock(btn(ic('heart')+'Donate now',`data-act="giveFund" data-a="${f.id}"`,'gold'))}`});
+
+def('volunteer','Volunteer sign-up','Shared',{dock:1},()=>`${topbar('Volunteer with us')}<p class="lead">Join the team in Jabalpur<small>Your digital volunteer pass is created as soon as you apply.</small></p>
+${field('Full name','vol.name','e.g. Neha Singh',{req:1})}<div class="field"><label>Area you can cover</label></div>${chips(['Ranjhi','Adhartal','Garha','Sadar'],'vol.area',1)}
+<div class="field" style="margin-top:16px"><label>How can you help?</label></div>${list(['Home visits','Teaching','Blood donation','Driving and delivery'].map(k=>`<button class="row ${S.vol.skill[k]?'on':''}" data-act="flip" data-a="vol.skill.${k}"><span class="check">${ic('check')}</span><span class="tx"><b>${k}</b></span></button>`))}
+${dock(btn('Apply and get my pass','data-act="applyVol"'))}`);
+def('pass','Volunteer pass','Shared',{dock:1},()=>{const n=S.role==='field'?'Priya Tiwari':(S.vol.name||'Neha Singh');return `${topbar('Volunteer pass')}<div class="pass"><header><span class="ic m">${ic('heart')}</span><div><b>LOHWS volunteer</b><br><small style="color:#c3caf4">Jabalpur chapter</small></div></header><main><span class="av" style="width:84px;height:84px;font-size:28px;margin:0 auto 12px">${esc(n.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><h2>${esc(n)}</h2><p style="color:#666e8a">${S.role==='field'?'Field officer':'Volunteer'}, ${S.vol.area}</p><div class="qr" style="width:130px;height:130px;margin-top:14px">${qr()}<em style="inset:46px 12px;font-size:12px">Sample pass</em></div><b>LOHWS-VOL-SAMPLE</b></main></div>${dock(btn(ic('down')+'Download pass','data-act="toast" data-a="Pass saved to your phone"'))}`});
+function qr(){let r='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const on=f?false:((x*7+y*13+x*y*3)%5<2);if(on)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ const e=(x,y)=>`<path d="M${x} ${y}h7v7h-7zm1 1v5h5V${y+1}zm1 1h3v3h-3z" fill-rule="evenodd"/>`;return `<svg viewBox="0 0 21 21" width="100%" height="100%" fill="#161C4A" aria-hidden="true">${r}${e(0,0)}${e(14,0)}${e(0,14)}</svg>`}
+
+const WORDS_EN=['children','humanity','hope','dignity','smiles'],WORDS_HI=['बच्चों की','मानवता की','उम्मीद की','सम्मान की','मुस्कान की'];
+const words=()=>S.lang==='hi'?WORDS_HI:WORDS_EN;
+def('dhome','Home','Donor',{role:'donor',tab:1,dark:1},()=>{const live=S.funds.filter(f=>f.status==='live');return `<div class="hero"><div class="who"><span class="av">AV</span><div><small>Namaste</small><b>Anita Verma</b></div>${bell()}</div>
+<h1>We serve<span class="rot"><span id="rot">${words()[0]}</span></span></h1><p>Verified needs from Jabalpur, with proof of where your help goes.</p></div>
+<div class="card lift"><div class="stats"><div><b>2016</b><small>Serving since</small></div><div><b>MP</b><small>Jabalpur</small></div><div><b>100%</b><small>Volunteer-run</small></div><div><b>₹0</b><small>Government funds</small></div></div></div>
+<h3>Give in one tap</h3><div class="card"><div class="chips" style="padding:0">${[101,500,1100,2100].map(a=>`<button class="chip ${S.give.amt==a?'on':''}" data-act="set" data-a="give.amt|${a}">${inr(a)}</button>`).join('')}</div><div style="height:12px"></div>${btn(ic('heart')+'Donate '+inr(S.give.amt),'data-act="giveGeneral"','gold')}</div>
+<h3>Needs your help now <button data-go="campaigns">See all</button></h3><div class="hscroll">${live.map(campaign).join('')}</div>
+<h3>More ways to help</h3><div class="tiles"><button class="tile fill" data-go="pledge"><span class="ic">${ic('gift')}</span><span><b>Pledge goods</b><small>Blankets, books, rations</small></span></button><button class="tile sun" data-go="volunteer"><span class="ic">${ic('badge')}</span><span><b>Volunteer</b><small>Get your digital pass</small></span></button></div>
+<h3>From the ground <button data-go="impact">See impact</button></h3><button class="camp" data-go="impact"><div class="ph">${art('blanket')}</div><div class="bd"><h4>Blankets reached the station platforms</h4><p class="muted small">Winter drive, 12 November</p></div></button>`});
+
+def('campaigns','Browse campaigns','Donor',{role:'donor',tab:1},()=>`${big('Campaigns',bell())}<div class="field" style="margin-top:8px"><input class="inp" data-bind="q" data-live="campList" value="${esc(S.q)}" placeholder="Search by name or area" aria-label="Search campaigns"></div>${chips(['All','Medical','Education','Emergency'],'filter')}<div id="campList" style="margin-top:12px">${campList()}</div>`);
+function campList(){const f=S.funds.filter(f=>f.status==='live'&&(!['Medical','Education','Emergency'].includes(S.filter)||f.cat===S.filter)&&(f.title+f.name+f.area).toLowerCase().includes(S.q.toLowerCase()));return f.length?f.map(campaign).join(''):empty('search','No campaign matches','Try another area or clear the filter.')}
+
+def('campaign','Campaign details','Donor',{dock:1,dark:1},p=>{const f=byId(S.funds,p);return `<div style="height:290px;position:relative">${art(f.art)}<div style="position:absolute;top:52px;left:16px;right:16px;display:flex;justify-content:space-between;color:#161C33"><button class="ib" style="background:#fff" data-act="back" aria-label="Back">${ic('back')}</button><button class="ib" style="background:#fff" data-act="shareSheet" aria-label="Share">${ic('share')}</button></div></div>
+<div class="card lift"><div style="display:flex;gap:6px;margin-bottom:9px"><span class="pill g">${ic('shield')}LOHWS verified</span><span class="pill">${f.cat}</span></div><h2 style="font-size:23px;line-height:1.18">${esc(f.title)}</h2><p class="muted small" style="margin:5px 0 14px">${esc(f.name)}, ${f.area}. Mobile verified.</p>${bar(f.raised,f.goal)}
+<div class="stats c3" style="margin-top:14px"><div><b style="color:var(--ok)">${inr(f.raised)}</b><small>of ${inr(f.goal)}</small></div><div><b>${f.donors}</b><small>donors</small></div><div><b>${f.days}</b><small>days left</small></div></div></div>
+<h3>The story</h3><p class="pad">${esc(f.story)}</p>
+<h3>Verification</h3><div class="card"><ul class="tl">${[['Mobile number verified','One-time code'],['Documents reviewed','By LOHWS super admin'],['Home visit done','Geotagged photos on file'],['Funds paid against bill','Proof is posted here after payment']].map((x,i)=>`<li class="${i<3?'done':''}"><span class="n">${i<3?ic('check'):4}</span><span><b>${x[0]}</b><small>${x[1]}</small></span></li>`).join('')}</ul></div>
+${proofBlock(f)}
+<div class="pad" style="margin-top:14px">${btn(ic('alert')+'Report this campaign',`data-act="reportSheet" data-a="${f.id}"`,'line')}</div>
+${dock(S.role==='admin'?btn('Back','data-act="back"','soft'):f.status==='live'?btn(ic('heart')+'Donate now',`data-act="giveFund" data-a="${f.id}"`,'gold'):btn('Donations paused','disabled','line'))}`});
+
+def('donate','Donate','Donor',{dock:1},()=>`${topbar('Donate')}<p class="center muted">${esc(S.give.to)}</p><div class="money">₹<input data-bind="give.amt" data-live="payBtn" value="${S.give.amt}" inputmode="numeric" aria-label="Amount"></div>
+<div class="chips" style="justify-content:center">${[101,500,1100,2100].map(a=>`<button class="chip ${S.give.amt==a?'on':''}" data-act="set" data-a="give.amt|${a}">${inr(a)}</button>`).join('')}</div><h3>Your details</h3>
+${field('Name','give.name','Name on the receipt',{req:1})}${field('Mobile number','give.mobile','10-digit number',{req:1,mode:'numeric',max:10})}<div class="pad"><button class="chip" data-act="sampleGive">Fill demo details</button></div>
+<h3>Pay with</h3>${list([row({i:'rupee',c:'g',t:'UPI',s:'No commission. GPay, PhonePe, Paytm, BHIM',act:'pay',a:'upi',end:ic('chev')}),row({i:'card',c:'b',t:'Debit or credit card',act:'pay',a:'card',end:ic('chev')}),row({i:'bank',c:'m',t:'Net banking',act:'pay',a:'bank',end:ic('chev')})])}
+${dock(btn(`<span id="payBtn">${payBtn()}</span>`,'data-act="pay" data-a="upi"','gold'))}`);
+function payBtn(){return 'Pay '+inr(S.give.amt)+' by UPI'}
+
+def('upi','Pay by UPI','Donor',{dock:1},()=>`${topbar('Pay by UPI')}<div class="card center"><b style="font-size:30px">${inr(S.give.amt)}</b><div class="qr">${qr()}<em>Sample QR</em></div><b>7999854880m@pnb</b><p class="muted small">UPI ID from the blueprint, to be confirmed by LOHWS</p></div>
+<h3>Or open an app</h3><div class="card"><div class="apps">${['GPay','PhonePe','Paytm','BHIM'].map(a=>`<button class="${S.give.app===a?'on':''}" data-act="set" data-a="give.app|${a}"><i>${a[0]}</i>${a}</button>`).join('')}</div></div>${note('This is a design preview. No money moves.')}
+${dock(btn('Simulate payment in '+S.give.app,'data-act="complete" data-a="UPI"'))}`);
+def('cardpay','Card and net banking','Donor',{dock:1},p=>`${topbar(p==='bank'?'Net banking':'Card payment')}${note('Design preview only. In the real app the payment gateway collects these details securely.','lock')}
+${p==='bank'?list(['Punjab National Bank','State Bank of India','HDFC Bank','ICICI Bank'].map((b,i)=>`<button class="row ${(S.seg.bank||'Punjab National Bank')===b?'on':''}" data-act="set" data-a="seg.bank|${b}"><span class="radio"></span><span class="tx"><b>${b}</b></span></button>`)):`<div class="card night" style="border:0;height:190px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:16px"><span>${ic('card')}</span><b style="font-size:22px;letter-spacing:2px">•••• •••• •••• 0000</b><span style="display:flex;justify-content:space-between"><span>Demo card</span><span>00/00</span></span></div>`}
+${dock(btn('Simulate payment of '+inr(S.give.amt),`data-act="complete" data-a="${p==='bank'?'Net banking':'Card'}"`))}`);
+def('receipt','Donation receipt','Donor',{dock:1},p=>{const d=S.donations.find(d=>d.no===p)||S.donations[0];return `${topbar('Receipt')}<p class="lead center">Thank you for your help</p><div class="receipt"><div style="display:flex;gap:11px;align-items:center"><span class="ic m">${ic('heart')}</span><div><b>Light of Human Welfare Society</b><br><small style="color:#666e8a">Jabalpur. Registration no. to be added</small></div></div><span class="stamp">Sample</span><div style="font-size:40px;font-weight:750;margin-top:16px">${inr(d.amt)}</div>
+<dl><dt>Receipt no.</dt><dd>${d.no}</dd><dt>Date</dt><dd>${d.date}</dd><dt>For</dt><dd>${esc(d.to)}</dd><dt>Paid by</dt><dd>${d.method}</dd><dt>Signatory</dt><dd>To be confirmed</dd></dl></div>
+<p class="center muted small" style="margin-top:22px">Not a valid receipt. Design preview.</p>
+${field('Email this receipt','give.email','name@example.com',{type:'email'})}
+<div class="pad">${btn(ic('share')+'Email receipt','data-act="emailReceipt"','line')}</div>
+${dock(btn(ic('down')+'Download PDF','data-act="toast" data-a="Receipt PDF saved"')+btn('Done','data-act="home"','soft'))}`});
+
+def('pledge','Pledge goods','Donor',{dock:1},()=>`${topbar('Pledge goods')}<p class="lead">What can you give?<small>The field team checks each item before it enters stock.</small></p>
+${list([['Blankets','snow'],['School kits','book'],['Grocery kits','box']].map(([k,i])=>`<div class="row"><span class="ic">${ic(i)}</span><span class="tx"><b>${k}</b></span><span class="qty"><button data-act="qty" data-a="pledge.${k}|-1" aria-label="Fewer ${k}">−</button><b>${S.pledge[k]}</b><button data-act="qty" data-a="pledge.${k}|1" aria-label="More ${k}">+</button></span></div>`))}
+<h3>How should it reach us?</h3>${[['Pickup','A volunteer collects from your address'],['Drop-off','You bring it to the collection centre']].map(([m,s])=>`<button class="opt ${S.pledge.mode===m?'on':''}" data-act="set" data-a="pledge.mode|${m}"><span class="radio"></span><span class="tx"><b>${m}</b><small>${s}</small></span></button>`).join('')}
+${S.pledge.mode==='Pickup'?field('Pickup address','pledge.address','House, area and landmark',{area:1}):note('Collection centre address will be added by LOHWS.','pin')}
+${dock(btn('Send pledge','data-act="sendPledge"'))}`);
+
+def('history','My giving','Donor',{role:'donor',tab:1},()=>{const t=S.seg.hist||'Donations';const total=S.donations.reduce((a,d)=>a+ +d.amt,0);return `${big('My giving',bell())}<div class="card night" style="border:0;margin:8px 16px 14px"><p style="color:#c3caf4">Total given</p><b style="font-size:40px">${inr(total)}</b><p style="color:#c3caf4">${S.donations.length} donations</p></div>${seg('hist',['Donations','Pledges'])}
+${t==='Donations'?list(S.donations.map(d=>row({i:'doc',t:esc(d.to),s:`${d.date}, ${d.method}`,go:'receipt',p:d.no,end:inr(d.amt)}))):list(S.pledges.filter(p=>p.who==='Anita Verma').map(p=>row({i:'gift',c:'m',t:`${p.qty} ${p.item.toLowerCase()}`,s:p.mode,end:`<span class="pill ${p.status==='In stock'?'g':'m'}">${p.status}</span>`})))}`});
+
+def('impact','Impact updates','Donor',{role:'donor',tab:1},()=>`${big('Your impact',bell())}${[['blanket','Blankets reached the station platforms','12 Nov','Your ₹500 went into the winter blanket drive.'],['school','Pooja’s first instalment is paid','21 Nov','Fee receipt from the college is on file.'],['food','Ration kits delivered in Garha','4 Nov','Families confirmed receipt with signatures.']].map((x,i)=>`<div class="camp" style="margin-top:${i?0:10}px"><div class="ph">${art(x[0])}<span class="pill m">${x[2]}</span></div><div class="bd"><h4>${x[1]}</h4><p class="muted small">${x[3]}</p><div class="btns" style="margin-top:12px"><button class="btn sm soft" data-act="like">${ic('heart')}Thank the team</button><button class="btn sm line" data-act="shareSheet">${ic('share')}Share</button></div></div></div>`).join('')}`);
+
+def('done','Success screen','Shared',{dock:1},p=>{const M={
+ req:['Request submitted','Keep this code to track your request.',S.lastReq||'LOHWS-REQ-2026-0852','Track request','track'],
+ fund:['Fundraiser sent for review','LOHWS will verify it before it goes public.',S.lastFund||'LOHWS-FUND-2026-0122','See status','fundstatus'],
+ pledge:['Pledge received','The field team will contact you.',S.lastPledge||'PL-222','See my pledges','history'],
+ receipt:['Receipt confirmed','Thank you. This request is now closed.','','View my requests','requests'],
+ visit:['Visit report sent','The super admin can now take a decision.','','Back to visits','queue'],
+ drive:['Handover recorded','Signature saved with the drive list.','','Back to the drive','manifest']}[p]||['Done','Saved.','','Go home',null];
+ return `<div class="center"><div class="seal"><svg viewBox="0 0 24 24"><path d="M5 12.500 10 17.500 19 7"/></svg></div><h2 style="font-size:28px;line-height:1.15">${M[0]}</h2><p class="muted" style="margin-top:8px">${M[1]}</p>${M[2]?`<button class="code" data-act="copy" data-a="${M[2]}">${M[2]}${ic('doc')}</button>`:''}</div>
+ ${dock(btn(M[3],`data-act="after" data-a="${M[4]||''}"`)+btn('Home','data-act="home"','soft'))}`});
+
+def('shome','Home','Requirement taker',{role:'seeker',tab:1,dark:1},()=>{const r=S.requests.find(r=>r.mine&&!r.done)||S.requests.find(r=>r.mine);return `<div class="hero"><div class="who"><span class="av">SB</span><div><small>Namaste</small><b>Sunita Bai</b></div>${bell()}</div><h1>What help do you need today?</h1><p>We check every request with care. Your ID and phone number stay private.</p></div>
+<div class="tiles" style="margin-top:-30px;position:relative"><button class="tile sun" data-act="newReq"><span class="ic">${ic('box')}</span><span><b>Request aid</b><small>Goods, fees or medicines</small></span></button><button class="tile" data-go="fundform"><span class="ic">${ic('heart')}</span><span><b>Start a fundraiser</b><small>Collect money openly</small></span></button></div>
+<h3>Your latest request</h3><button class="card" style="width:calc(100% - 32px);display:block" data-go="track" data-p="${r.id}"><div style="display:flex;justify-content:space-between;gap:10px"><b>${r.title}</b>${rpill(r)}</div><p class="muted small" style="margin:3px 0 12px">${r.id}</p><div class="steps" style="margin:0">${STEPS.map((_,i)=>`<i class="${i<=r.status?'on':''}"></i>`).join('')}</div></button>
+${S.funds.some(f=>f.mine&&f.status==='info')?`<button style="display:block;width:100%;text-align:left" data-go="fundstatus">${note('<b>Your fundraiser needs one more document.</b><br>Tap to add it.','alert','m')}</button>`:''}
+<h3>Help close to you</h3>${list([row({i:'phone',c:'r',t:'Blood donation helpline',s:'Volunteers in Jabalpur',act:'toast',a:'Helpline number will be added by LOHWS'}),row({i:'help',t:'How to apply',s:'Five short steps',go:'help'}),row({i:'globe',c:'b',t:'हिन्दी में देखें',s:'Change language',go:'langset'})])}`});
+
+const stepHead=(n,t,s)=>`${topbar('New request')}<div class="steps">${[1,2,3,4,5,6].map(i=>`<i class="${i<=n?'on':''} ${i===n?'now':''}"></i>`).join('')}</div><p class="lead">${t}<small>${s}</small></p>`;
+const next=(to,t='Continue')=>dock(btn(t,`data-act="next" data-a="${to}"`));
+def('req1','1. Type of help','Requirement taker',{dock:1},()=>`${stepHead(1,'What kind of help?','Choose one. You can send another request later.')}${[['goods','box','Goods','Blankets, warm clothes, school bags, notebooks, food rations'],['service','rupee','Services and funds','School or college fees, hospital surgery, medicines']].map(([v,i,t,s])=>`<button class="opt ${S.req.type===v?'on':''}" data-act="set" data-a="req.type|${v}"><span class="ic">${ic(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span><span class="radio"></span></button>`).join('')}${next('req2')}`);
+def('req2','2. Location','Requirement taker',{dock:1},()=>`${stepHead(2,'Where do you live?','A volunteer uses this to find your home.')}<div class="field"><div class="map">${mapArt()}</div><button class="btn sm soft" style="margin-top:8px" data-act="locate">${ic('pin')}Use my location</button></div>
+${field('House and mohalla','req.house','e.g. House 14, Water tank road',{req:1})}<div class="field"><label>Area or city</label></div>${chips(['Ranjhi','Adhartal','Garha','Sadar','Other city / state'],'req.area',1)}${S.req.area==='Other city / state'?`<div style="height:10px"></div>${field('City','req.city','e.g. Bhopal',{req:1})}${field('District','req.district','e.g. Bhopal',{req:1})}${field('State','req.state','e.g. Madhya Pradesh',{req:1})}`:''}<div style="height:14px"></div>${field('Nearest landmark','req.landmark','e.g. Opposite government school',{req:1})}${next('req3')}`);
+function mapArt(){return `<svg class="art" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="150" fill="#dfe7f3"/><path d="M-10 110C70 70 120 140 200 100s110-20 180-50" stroke="#9fc1ee" stroke-width="22" fill="none"/><path d="M0 45h360M80 0v150M250 0v150M0 130l360-90" stroke="#fff" stroke-width="7" fill="none"/><g transform="translate(180 62)"><circle r="26" fill="#2B62E3" opacity=".18"/><path d="M0 8s-14-12-14-23a14 14 0 0 1 28 0C14-4 0 8 0 8Z" fill="#C62A62"/><circle cy="-15" r="5" fill="#fff"/></g></svg>`}
+const ITEMS=['Fleece blanket','Warm clothes','School bag','Notebooks','School shoes','Food ration kit'];
+def('req3','3. Items and story','Requirement taker',{dock:1},()=>`${stepHead(3,S.req.type==='goods'?'What do you need?':'How much, and for what?',S.req.type==='goods'?'Add the quantity for each item.':'Match the amount on your bill.')}
+${S.req.type==='goods'?list(ITEMS.map(k=>`<div class="row"><span class="tx"><b>${k}</b></span><span class="qty"><button data-act="qty" data-a="req.items.${k}|-1" aria-label="Fewer ${k}">−</button><b>${S.req.items[k]||0}</b><button data-act="qty" data-a="req.items.${k}|1" aria-label="More ${k}">+</button></span></div>`)):chips(['School or college fee','Hospital surgery','Medicines'],'req.service',1)+'<div style="height:14px"></div>'+field('Amount (₹)','req.amount','e.g. 8400',{req:1,mode:'numeric'})}
+<div style="height:16px"></div>${field('Why is it urgent?','req.story','Tell us what happened, in your own words',{area:1,req:1})}<div class="pad"><button class="chip" data-act="voice">Fill a sample story</button></div>${next('req4')}`);
+def('req4','4. Proof uploads','Requirement taker',{dock:1},()=>`${stepHead(4,'Add proof','Clear photos make approval faster.')}<div class="field"><label>ID document <em>*</em></label>${upload('req.id','badge','Aadhaar or BPL ration card','Private and encrypted')}</div><div class="field"><label>Bill or quotation ${S.req.type==='service'?'<em>*</em>':''}</label>${upload('req.bill','doc','Fee invoice, estimate or prescription','Photo or PDF')}</div><div class="field"><label>Short video</label>${upload('req.video','video','Record up to 30 seconds','Show the home or student')}</div>${note('Only LOHWS verifiers can open your ID document.','lock')}${next('req5')}`);
+def('req5','5. Choose route','Requirement taker',{dock:1},()=>`${stepHead(5,'Who should check it?','Both routes end with LOHWS approval.')}${[['admin','shield','Send directly to LOHWS','For students and patients applying on their own'],['ngo','users','Through a local partner NGO','For community drives. A nearby team visits you.']].map(([v,i,t,s])=>`<button class="opt ${S.req.route===v?'on':''}" data-act="set" data-a="req.route|${v}"><span class="ic">${ic(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span><span class="radio"></span></button>`).join('')}${next('req6','Review request')}`);
+def('req6','6. Review and submit','Requirement taker',{dock:1},()=>{const q=S.req;const it=Object.entries(q.items).filter(x=>x[1]).map(x=>`${x[1]} × ${x[0]}`);return `${stepHead(6,'Check your details','Tap a section to change it.')}${list([row({i:'box',t:q.type==='goods'?(it.join(', ')||'No items chosen'):`${q.service}, ${inr(q.amount)}`,s:'Help needed',act:'jump',a:'req3',end:ic('pen')}),row({i:'pin',t:esc(q.house)||'Address missing',s:`${q.area}. ${esc(q.landmark)}`,act:'jump',a:'req2',end:ic('pen')}),row({i:'doc',t:`Files added: ${[q.id,q.bill,q.video].filter(Boolean).length}`,s:'ID, bill and video',act:'jump',a:'req4',end:ic('pen')}),row({i:'users',t:q.route==='admin'?'Direct to LOHWS':'Local partner NGO',s:'Route',act:'jump',a:'req5',end:ic('pen')})])}<div class="card" style="margin-top:12px"><b>Your story</b><p class="muted">${esc(q.story)||'Not written yet'}</p></div>${dock(btn('Submit request','data-act="submitReq"'))}`});
+
+def('requests','My requests','Requirement taker',{role:'seeker',tab:1},()=>{const t=S.seg.req||'Open';const rs=S.requests.filter(r=>r.mine&&(t==='Open'?!r.done:r.done));return `${big('My requests',bell())}<div style="height:10px"></div>${seg('req',['Open','Closed'])}${rs.length?list(rs.map(r=>row({i:r.type==='goods'?'box':'rupee',t:r.title,s:`${r.id}<br>${rpill(r)}`,go:'track',p:r.id}))):empty('list',t==='Open'?'No open requests':'Nothing closed yet',t==='Open'?'Start a new request from the home screen.':'Requests appear here after you confirm receipt.')}`});
+def('track','Track request','Requirement taker',{dock:1},p=>{const r=byId(S.requests,p||'LOHWS-REQ-2026-0842');const sub=[`${r.when}`,r.officer?`${r.officer} is checking`:'Waiting for a verifier','LOHWS decision','Handover and your signature'];return `${topbar('Track request')}<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:17px">${r.title}</b>${rpill(r)}</div><p class="muted small">${r.id}</p></div>
+<div class="card"><ul class="tl">${STEPS.map((s,i)=>{const d=r.done||i<r.status||(i===r.status&&i===0);const n=!r.done&&(i===r.status&&i>0||r.status===0&&i===1);return `<li class="${d?'done':n?'now':''}"><span class="n">${d?ic('check'):i+1}</span><span><b>${s}</b><small>${sub[i]}</small></span></li>`}).join('')}</ul></div>
+${r.info?note(esc(r.info),'alert','m'):''}${r.rejected?note(esc(r.rejected),'x','r'):''}
+${r.officer?`<h3>Your volunteer</h3>${list([row({av:'PT',t:r.officer,s:'LOHWS field officer',act:'toast',a:'Calling through the app',end:ic('phone')})])}`:''}
+<h3>Details</h3><div class="card"><dl class="kv"><dt>Items</dt><dd>${r.items.join('<br>')}</dd><dt>Area</dt><dd>${r.area}</dd><dt>Landmark</dt><dd>${esc(r.landmark)}</dd></dl></div>
+${dock(r.done?btn('Back to my requests','data-go="requests"','soft'):r.status>=2?btn('Confirm I received it',`data-go="sign" data-p="${r.id}"`,'green'):btn('Call LOHWS','data-act="toast" data-a="Call button dials the LOHWS office"','soft'))}`});
+def('sign','Confirm receipt','Requirement taker',{dock:1},p=>`${topbar('Confirm receipt')}<p class="lead">Sign inside the box<small>This confirms the aid reached you and closes the request.</small></p><canvas class="sig" id="sig" width="716" height="400" aria-label="Signature area"></canvas><div class="pad" style="margin-top:10px"><button class="btn sm line" data-act="clearSig">Clear</button></div>${dock(btn('Confirm receipt',`data-act="confirmSig" data-a="${p||''}"`,'green'))}`);
+
+def('fundform','Fundraiser form','Requirement taker',{dock:1},()=>{const f=S.fund;return `${topbar('Start a fundraiser',`<button class="btn sm soft" data-act="sampleFund">Demo fill</button>`)}<p class="lead">Tell donors what happened<small>Nothing is published until LOHWS approves it. Fields marked * are needed.</small></p>
+${field('Full name','fund.name','e.g. Ramesh Kumar Patel',{req:1})}
+<div class="field"><label>Mobile number <em>*</em></label><div class="joined"><input class="inp" data-bind="fund.mobile" value="${esc(f.mobile)}" inputmode="numeric" maxlength="10" placeholder="10-digit number">${f.verified?`<span class="pill g" style="align-self:center">${ic('check')}Verified</span>`:`<button class="btn sm" style="min-height:50px" data-act="fundOtp">Verify</button>`}</div></div>
+${field('Address and nearest landmark','fund.address','House, mohalla, city. Landmark: near Ranjhi bus stand',{req:1,area:1})}
+<div class="field"><label>Photos, up to 5 <em>*</em></label><div class="photos">${Array.from({length:f.photos},(_,i)=>`<div>${art(['med','home','school','food','blanket'][i])}<button class="x" data-act="rmPhoto" aria-label="Remove photo">${ic('x')}</button></div>`).join('')}${f.photos<5?`<button class="add" data-act="addPhoto" aria-label="Add photo">${ic('cam')}</button>`:''}</div></div>
+${field('Full story and why funds are needed','fund.story','Who needs help, what happened, how much and for what, what you tried, why it is urgent',{req:1,area:1})}
+${field('Amount required (₹)','fund.amount','e.g. 50000',{mode:'numeric'})}<div class="field"><label>Purpose</label></div>${chips(['Medical','Education','Emergency','Other'],'fund.cat',1)}<div style="height:14px"></div>
+${field('Needed by','fund.date','',{type:'date'})}<div class="field"><label>Proof documents</label>${upload('fund.proof','doc','Estimate, invoice, prescription, ID','Private and encrypted')}</div><div class="field"><label>30-second video, optional</label>${upload('fund.video','video','Record the real situation','Up to 30 seconds')}</div>
+${dock(btn('Submit for review','data-act="submitFund"'))}`});
+
+def('fundstatus','Fundraiser status','Requirement taker',{role:'seeker',tab:1},()=>{const m=S.funds.filter(f=>f.mine);return `${big('Fundraiser',bell())}<div style="height:10px"></div>${m.length?m.map(f=>{const st={review:2,info:2,live:4,frozen:4,rejected:3}[f.status];return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:17px;line-height:1.25">${esc(f.title)}</b>${fpill(f)}</div><p class="muted small" style="margin:4px 0 12px">${f.id}</p>${f.status==='live'?bar(f.raised,f.goal)+`<div class="amt" style="margin-bottom:14px"><span><b>${inr(f.raised)}</b> of ${inr(f.goal)}</span><span>${f.donors} donors</span></div>`:''}
+<ul class="tl">${['Request sent','Mobile verified','LOHWS verification','Decision','Campaign live'].map((s,i)=>`<li class="${i<st?'done':i===st?'now':''}"><span class="n">${i<st?ic('check'):i+1}</span><span><b>${s}</b></span></li>`).join('')}</ul>
+${f.reason&&f.status!=='live'?`<div class="note ${f.status==='info'?'m':'r'}" style="margin:14px 0">${ic('alert')}<span>${esc(f.reason)}</span></div>`:''}${f.status==='info'?btn(ic('cam')+'Upload document',`data-act="sendInfo" data-a="${f.id}"`):f.status==='live'?btn('View public page',`data-go="campaign" data-p="${f.id}"`,'soft'):''}</div>`}).join(''):empty('heart','No fundraiser yet','Start one and track it here.')}<div class="pad">${btn(ic('plus')+'New fundraiser','data-go="fundform"','line')}</div>`});
+
+const fieldReqs=()=>S.requests.filter(r=>r.route==='ngo'&&!r.done&&!r.rejected&&r.status<2&&(S.area==='All areas'||r.area===S.area));
+const vrow=r=>row({i:'pin',t:r.name,s:`${r.title}<br>${r.area}${r.rec?`, recommended: ${r.rec}`:''}`,go:'case',p:r.id});
+def('nhome','Today','NGO field team',{role:'field',tab:1,dark:1},()=>{const q=fieldReqs();return `<div class="hero"><div class="who"><span class="av">PT</span><div><small>Field officer</small><b>Priya Tiwari</b></div>${bell()}</div><h1>${q.filter(r=>!r.rec).length} visits waiting</h1><p>Monday, 30 November. Next drive leaves at 9:30 pm.</p></div>
+<div class="card lift"><div class="stats c3"><div><b>${S.stock[0].q.toLocaleString('en-IN')}</b><small>Blankets in stock</small></div><div><b>${S.stock[1].q}</b><small>School kits</small></div><div><b>${S.pledges.filter(p=>p.status==='Waiting').length}</b><small>Pledges to check</small></div></div></div>
+<div class="tiles" style="margin-top:14px"><button class="tile fill" data-go="queue"><span class="ic">${ic('pin')}</span><span><b>Visit queue</b><small>Homes and schools</small></span></button><button class="tile" data-go="pledges"><span class="ic m">${ic('gift')}</span><span><b>Pledge intake</b><small>Receive and check</small></span></button><button class="tile" data-go="inventory"><span class="ic b">${ic('box')}</span><span><b>Warehouse stock</b><small>Live counts</small></span></button><button class="tile sun" data-go="manifest" data-p="DR-31"><span class="ic">${ic('truck')}</span><span><b>Tonight’s drive</b><small>Railway station</small></span></button></div>
+<h3>Next visits <button data-go="queue">See all</button></h3>${q.length?list(q.slice(0,3).map(vrow)):empty('check','Queue is clear','New requests in your areas show up here.')}`});
+def('queue','Inspection queue','NGO field team',{role:'field',tab:1},()=>{const q=fieldReqs();return `${big('Visit queue',bell())}<div style="height:8px"></div>${chips(['All areas','Ranjhi','Adhartal','Garha'],'area')}<div style="height:12px"></div>${q.length?list(q.map(vrow)):empty('pin','No visits in this area','Choose another area.')}`});
+def('case','Case details','NGO field team',{dock:1},p=>{const r=byId(S.requests,p||'LOHWS-REQ-2026-0842');return `${topbar('Case')}<div class="card"><div style="display:flex;justify-content:space-between"><b style="font-size:19px">${r.name}</b>${rpill(r)}</div><p class="muted small">${r.id}</p><p style="margin-top:10px">${esc(r.story)}</p></div>
+<h3>Location</h3><div class="card"><div class="map">${mapArt()}</div><p style="margin:10px 0"><b>${r.area}</b><br><span class="muted">${esc(r.landmark)}</span></p><div class="btns">${btn(ic('pin')+'Directions','data-act="toast" data-a="Opens in your maps app"','sm soft')}${btn(ic('phone')+'Call','data-act="toast" data-a="Calling the applicant"','sm soft')}</div></div>
+<h3>Needs</h3>${list(r.items.map(i=>row({i:'box',t:i})))}<h3>Documents</h3>${list([row({i:'badge',t:'ID document',s:'Private. Open for verification only.',act:'docSheet',a:'ID document',end:ic('chev')}),row({i:'video',c:'m',t:'30-second video',s:'Home condition',act:'docSheet',a:'Video clip',end:ic('chev')})])}
+<h3>Officer</h3>${list([row({av:r.officer?r.officer.split(' ').map(x=>x[0]).join(''):'?',t:r.officer||'Not assigned',s:r.officer?'Assigned':'Choose who will visit',act:'assignSheet',a:r.id,end:'<span class="pill">Change</span>'})])}
+${dock(btn('Start visit report',`data-act="startVisit" data-a="${r.id}"`))}`});
+def('visit','Visit report','NGO field team',{dock:1},p=>{const r=byId(S.requests,p||'LOHWS-REQ-2026-0842'),v=S.visit;return `${topbar('Visit report')}<p class="lead">${r.name}<small>${r.id}</small></p><div class="field"><label>Geotagged photos <em>*</em></label><div class="photos">${Array.from({length:v.photos},(_,i)=>`<div>${art(['home','school','blanket'][i%3])}<span class="pill g" style="position:absolute;left:5px;bottom:5px">${ic('pin')}${r.area}</span></div>`).join('')}${v.photos<6?`<button class="add" data-act="visitPhoto" aria-label="Take photo">${ic('cam')}</button>`:''}</div></div>
+${field('Visit notes','visit.note','What did you see at the home or school?',{area:1,req:1})}<div class="field"><label>Your recommendation <em>*</em></label></div>${[['Approve','check','g'],['Need more info','help','m'],['Reject','x','r']].map(([t,i,c])=>`<button class="opt ${v.rec===t?'on':''}" data-act="set" data-a="visit.rec|${t}"><span class="ic ${c}">${ic(i)}</span><span class="tx"><b>${t}</b></span><span class="radio"></span></button>`).join('')}
+${dock(btn('Send report',`data-act="sendVisit" data-a="${r.id}"`))}`});
+def('inventory','Warehouse stock','NGO field team',{role:'field',tab:1},()=>`${big('Stock',bell())}<div style="height:10px"></div>${S.stock.map(s=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="ic">${ic(s.i)}</span><b style="flex:1">${s.n}</b><b style="font-size:25px">${s.q.toLocaleString('en-IN')}</b></div>${bar(s.q,s.max)}<p class="muted small" style="margin-top:6px">${s.q<s.max*.35?'Running low':'In good supply'}, capacity ${s.max.toLocaleString('en-IN')}</p></div>`).join('')}<div class="pad btns">${btn(ic('gift')+'Pledge intake','data-go="pledges"')}${btn(ic('truck')+'Drives','data-go="dispatch"','soft')}${btn(ic('box')+'Batches','data-go="batches"','line')}</div>`);
+def('batches','Stock batch ledger','NGO field team',{},()=>`${topbar('Stock batches')}${note('Every pledge intake is kept as a batch with its source, condition and damaged count.','box')}${S.batches.map(b=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(b.item)}</b><span class="pill ${b.damaged?'m':'g'}">${b.condition}</span></div><p class="muted small">${b.id} · ${b.source} · ${b.date}</p><div class="stats c3" style="margin-top:10px"><div><b>${b.qty}</b><small>Accepted</small></div><div><b>${b.damaged}</b><small>Damaged</small></div><div><b class="small">${b.id}</b><small>Batch</small></div></div></div>`).join('')}`);
+
+def('pledges','Pledge intake','NGO field team',{},()=>{const t=S.seg.pl||'Waiting';const l=S.pledges.filter(p=>p.status===t);return `${topbar('Pledge intake')}${seg('pl',['Waiting','In stock'])}${l.length?list(l.map(p=>row({i:'gift',c:p.status==='Waiting'?'m':'g',t:`${p.qty} ${p.item.toLowerCase()}`,s:`${p.who}, ${p.mode}${p.bad?`, ${p.bad} damaged`:''}`,go:p.status==='Waiting'?'qc':undefined,p:p.id}))):empty('gift','Nothing here','Pledges from donors appear in this list.')}`});
+def('qc','Quality check','NGO field team',{dock:1},p=>{const x=byId(S.pledges,p||'PL-221');const ok=S.qc.ok??x.qty;return `${topbar('Quality check')}<p class="lead">${x.qty} ${x.item.toLowerCase()} from ${x.who}<small>Count what is usable. The rest is recorded as damaged.</small></p><div class="card center"><p class="muted">Accepted</p><div class="qty" style="justify-content:center;gap:28px;margin:10px"><button style="width:52px;height:52px" data-act="qc" data-a="${x.id}|-1" aria-label="Fewer">−</button><b style="font-size:52px">${ok}</b><button style="width:52px;height:52px" data-act="qc" data-a="${x.id}|1" aria-label="More">+</button></div><span class="pill ${x.qty-ok?'r':'g'}">${x.qty-ok} damaged</span></div>
+<div style="height:14px"></div><div class="field"><label>Condition photo</label>${upload('seg.qcphoto','cam','Take a photo','Optional')}</div>${dock(btn(`Add ${ok} to stock`,`data-act="addStock" data-a="${x.id}"`,'green'))}`});
+def('dispatch','Distribution drives','NGO field team',{role:'field',tab:1},()=>`${big('Drives',bell())}<div style="height:10px"></div>${S.drives.map(d=>`<button class="camp" data-go="manifest" data-p="${d.id}"><div class="ph" style="height:116px">${art(d.item==='Blankets'?'blanket':'school')}<span class="pill m">${d.status}</span></div><div class="bd"><h4>${d.n}</h4><p class="muted small">${d.date}, ${d.plan} ${d.item.toLowerCase()}</p></div></button>`).join('')}<div class="pad">${btn(ic('plus')+'New dispatch list','data-act="driveSheet"')}</div>`);
+def('manifest','Dispatch list','NGO field team',{dock:1},p=>{const d=byId(S.drives,p||'DR-31');const got=d.people.filter(x=>x.s).length;return `${topbar('Dispatch list')}<div class="card"><b style="font-size:19px;line-height:1.2;display:block">${d.n}</b><p class="muted small" style="margin:4px 0 12px">${d.id}, ${d.date}</p>${bar(got,d.plan)}<p class="small muted" style="margin-top:6px">${got} signed of ${d.plan} ${d.item.toLowerCase()}</p></div>
+<h3>Recipients</h3>${d.people.length?list(d.people.map((x,i)=>row({av:x.n[0],t:x.n,s:x.s?'Signature saved':'Waiting for signature',act:x.s?undefined:'signFor',a:`${d.id}|${i}`,end:x.s?`<span class="pill g">${ic('check')}Done</span>`:'<span class="pill">Sign</span>'}))):empty('users','No recipients yet','Add each person as you hand over items.')}
+<h3>Drive photos</h3><div class="pad">${upload('seg.drivephoto','cam','Add distribution photos','Donors see these as proof')}</div>${dock(btn(ic('plus')+'Add recipient',`data-act="recipientSheet" data-a="${d.id}"`))}`});
+def('drivesign','Recipient signature','NGO field team',{dock:1},p=>{const [id,i]=(p||'DR-31|2').split('|');const x=byId(S.drives,id).people[i]||{n:'Recipient'};return `${topbar('Handover')}<p class="lead">${esc(x.n)}<small>Ask the person to sign or give a thumb mark.</small></p><canvas class="sig" id="sig" width="716" height="400" aria-label="Signature area"></canvas><div class="pad" style="margin-top:10px"><button class="btn sm line" data-act="clearSig">Clear</button></div>${dock(btn('Save signature',`data-act="saveDriveSig" data-a="${id}|${i}"`,'green'))}`});
+
+const pendingF=()=>S.funds.filter(f=>f.status==='review'||f.status==='info');
+const pendingR=()=>S.requests.filter(r=>!r.done&&!r.rejected&&r.status<2&&(r.route==='admin'||r.rec));
+def('ahome','Dashboard','Super admin',{role:'admin',tab:1,dark:1},()=>{const un=S.txns.filter(t=>!t.m).length;return `<div class="hero"><div class="who"><span class="av">SP</span><div><small>Super admin</small><b>Santosh Paraste</b></div>${bell()}</div><p style="margin:0">Received this month (sample)</p><h1 style="font-size:46px">₹1,84,500</h1></div>
+<div class="card lift"><div class="stats c3"><div><b>₹1.32L</b><small>Paid out</small></div><div><b>₹18,200</b><small>Pending in bank</small></div><div><b style="color:${un?'var(--red)':'var(--ok)'}">${un}</b><small>Unmatched entries</small></div></div></div>
+<h3>Waiting for you</h3>${list([row({i:'doc',c:'m',t:'Direct applications',s:'Students and patients',go:'approvals',end:`<span class="pill m">${pendingR().length}</span>`}),row({i:'heart',t:'Fundraiser requests',s:'Review before publishing',act:'toFunds',end:`<span class="pill m">${pendingF().length}</span>`}),row({i:'shield',c:'g',t:'Partner NGOs',s:'Licence documents',go:'ngos',end:`<span class="pill m">${S.ngos.filter(n=>n.s==='Waiting').length}</span>`})])}
+<h3>Money flow <button data-go="finance">Reconcile</button></h3><div class="card"><div class="legend"><span>Received</span><span>Paid out</span></div><div class="chart">${[['Jun',96,70],['Jul',112,90],['Aug',138,104],['Sep',121,115],['Oct',166,128],['Nov',185,132]].map(([m,a,b])=>`<div title="${m}: ₹${a}k received, ₹${b}k paid"><i style="--h:${a/1.85}%"></i><i style="--h:${b/1.85}%"></i><small>${m}</small></div>`).join('')}</div></div>
+<h3>Control</h3><div class="tiles"><button class="tile" data-go="live"><span class="ic r">${ic('pause')}</span><span><b>Live campaigns</b><small>Freeze if needed</small></span></button><button class="tile" data-go="audit"><span class="ic b">${ic('clock')}</span><span><b>Audit log</b><small>Who did what</small></span></button><button class="tile" data-go="payout"><span class="ic g">${ic('rupee')}</span><span><b>Release funds</b><small>Pay against bills</small></span></button></div>`});
+def('approvals','Approval queue','Super admin',{role:'admin',tab:1},()=>{const t=S.seg.ap||'Applications';const r=pendingR(),f=pendingF();return `${big('Approvals',bell())}<div style="height:10px"></div>${seg('ap',['Applications','Fundraisers'])}${t==='Applications'?(r.length?list(r.map(x=>row({i:x.type==='goods'?'box':'rupee',t:x.name,s:`${x.title}<br>${x.rec?`<span class="pill g">Field team: ${x.rec}</span>`:'<span class="pill b">Direct</span>'}`,go:'review',p:x.id}))):empty('check','All applications decided','New ones appear here.')):(f.length?list(f.map(x=>row({i:'heart',t:x.name,s:`${x.title}<br>${inr(x.goal)} ${fpill(x)}`,go:'reviewfund',p:x.id}))):empty('check','No fundraisers waiting','New ones appear here.'))}`});
+const docs=()=>`<h3>Documents</h3>${list([row({i:'badge',t:'ID document',s:'Aadhaar or BPL card, masked',act:'docSheet',a:'ID document',end:ic('chev')}),row({i:'doc',c:'b',t:'Bill or prescription',s:'Fee invoice, estimate or marksheet',act:'docSheet',a:'Bill',end:ic('chev')}),row({i:'video',c:'m',t:'Video clip',s:'30 seconds',act:'docSheet',a:'Video clip',end:ic('chev')})])}`;
+const decide=(kind,id,label)=>dock(`<button class="btn line" style="width:60px;color:var(--red)" data-act="reasonSheet" data-a="${kind}|${id}|reject" aria-label="Reject">${ic('x')}</button><button class="btn soft" style="width:116px" data-act="reasonSheet" data-a="${kind}|${id}|info">Ask info</button>${btn(label,`data-act="approve" data-a="${kind}|${id}"`,'green')}`);
+def('review','Review application','Super admin',{dock:1},p=>{const r=byId(S.requests,p||'LOHWS-REQ-2026-0851');return `${topbar('Review')}<div class="card"><div style="display:flex;justify-content:space-between"><b style="font-size:19px">${r.name}</b>${rpill(r)}</div><p class="muted small">${r.id}, ${r.area}</p><p style="margin-top:10px">${esc(r.story)}</p></div><h3>Asked for</h3>${list(r.items.map(i=>row({i:'box',t:i})))}${docs()}${r.rec?note(`Field team recommends: <b>${r.rec}</b>. ${esc(r.note||'')}`,'users'):''}${r.status<2&&!r.rejected?decide('r',r.id,'Approve and publish'):dock(btn('Back to queue','data-act="back"','soft'))}`});
+def('reviewfund','Review fundraiser','Super admin',{dock:1},p=>{const f=byId(S.funds,p||'LOHWS-FUND-2026-0121');return `${topbar('Review fundraiser')}<div class="camp"><div class="ph">${art(f.art)}</div><div class="bd"><div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(f.title)}</h4>${fpill(f)}</div><p class="muted small">${f.id}</p><p style="margin-top:8px">${esc(f.story)}</p></div></div><div class="card"><dl class="kv"><dt>Applicant</dt><dd>${esc(f.name)}</dd><dt>Amount</dt><dd>${inr(f.goal)}</dd><dt>Purpose</dt><dd>${f.cat}</dd><dt>Mobile</dt><dd>Verified by OTP</dd></dl></div>${docs()}<div class="pad" style="margin-top:14px">${btn(ic('users')+'Send field team to visit',`data-act="toast" data-a="Visit request sent to ${f.area} team"`,'line')}</div>${f.status==='review'||f.status==='info'?decide('f',f.id,'Approve and publish'):dock(btn('Back to queue','data-act="back"','soft'))}`});
+def('live','Campaign control','Super admin',{role:'admin',tab:1},()=>{const l=S.funds.filter(f=>f.status==='live'||f.status==='frozen');return `${big('Campaigns',bell())}${note('Freezing stops new donations at once. It is recorded in the audit log.','shield')}${l.map(f=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="line-height:1.25">${esc(f.title)}</b>${fpill(f)}</div><p class="muted small" style="margin:3px 0 10px">${f.id}</p>${bar(f.raised,f.goal)}<div class="amt" style="margin-bottom:12px"><span><b>${inr(f.raised)}</b> of ${inr(f.goal)}</span><span>${f.donors} donors</span></div><div class="btns">${btn('View',`data-go="campaign" data-p="${f.id}"`,'sm line')}${btn(ic('rupee')+'Release',`data-act="payoutSheet" data-a="${f.id}"`,'sm soft')}${f.status==='live'?btn(ic('pause')+'Freeze',`data-act="freezeSheet" data-a="${f.id}"`,'sm red'):btn('Unfreeze',`data-act="unfreeze" data-a="${f.id}"`,'sm green')}</div></div>`).join('')}`});
+def('payout','Fund release & proof','Super admin',{},p=>{const l=S.funds.filter(f=>f.status==='live'||f.status==='frozen');return `${topbar('Release funds')}${note('Money is paid against the bill. Proof is posted on the public campaign page.','shield')}<h3 style="margin-top:8px">Live campaigns</h3>${l.map(f=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="line-height:1.25">${esc(f.title)}</b>${fpill(f)}</div><p class="muted small">${f.id} · ${inr(f.raised)} raised</p><div style="margin-top:10px">${btn(ic('rupee')+'Release funds',`data-act="payoutSheet" data-a="${f.id}"`,'sm green')}</div></div>`).join('')}${S.payouts.length?`<h3>Proof posted</h3>${list(S.payouts.map(x=>row({i:'doc',c:'g',t:inr(x.amt)+' · '+esc(x.bill),s:byId(S.funds,x.fid).title+', '+x.date})))}`:''}`});
+
+def('finance','Reconciliation','Super admin',{role:'admin',tab:1},()=>{const u=S.txns.filter(t=>!t.m).length;return `${big('Finance',bell())}<div class="card" style="margin-top:10px"><div class="stats c3"><div><b>${S.txns.length-u}</b><small>Matched</small></div><div><b style="color:${u?'var(--red)':'var(--ok)'}">${u}</b><small>Unmatched</small></div><div><b>${inr(S.txns.reduce((a,t)=>a+t.a,0))}</b><small>In this batch</small></div></div></div><h3>Bank entries and receipts</h3>${list(S.txns.map((t,i)=>row({i:t.m?'check':'alert',c:t.m?'g':'r',t:`${inr(t.a)} by ${t.u}`,s:t.r||'No receipt found',act:t.m?undefined:'matchSheet',a:i,end:t.m?'<span class="pill g">Matched</span>':'<span class="pill r">Match</span>'})))}<div class="pad" style="margin-top:14px">${btn(ic('down')+'Export statement','data-act="toast" data-a="Statement exported"','soft')}</div>`});
+def('ngos','Partner NGOs','Super admin',{},()=>`${topbar('Partner NGOs')}${list(S.ngos.map((n,i)=>row({i:'users',t:n.n,s:n.a,go:'ngo',p:i,end:`<span class="pill ${n.s==='Active'?'g':n.s==='Waiting'?'m':'r'}">${n.s}</span>`})))}`);
+def('ngo','NGO vetting','Super admin',{dock:1},p=>{const i=+p||0,n=S.ngos[i];return `${topbar('NGO review')}<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:19px">${n.n}</b><span class="pill ${n.s==='Active'?'g':n.s==='Waiting'?'m':'r'}">${n.s}</span></div><p class="muted">Works in ${n.a}</p></div><h3>Legal documents</h3>${list(['Registration certificate','PAN card','Office address proof','Office bearers list'].map(d=>row({i:'doc',t:d,s:'Uploaded',act:'docSheet',a:d,end:ic('chev')})))}${dock(n.s==='Active'?btn('Suspend access',`data-act="ngoSet" data-a="${i}|Suspended"`,'red'):btn('Grant access',`data-act="ngoSet" data-a="${i}|Active"`,'green'))}`});
+def('audit','Audit log','Super admin',{},()=>`${topbar('Audit log',`<button class="ib" data-act="toast" data-a="Log exported" aria-label="Export">${ic('down')}</button>`)}${note('Entries cannot be edited or deleted.','lock')}<div class="card"><ul class="tl">${S.audit.map(a=>`<li class="done"><span class="n">${ic('check')}</span><span><b>${esc(a.d)}</b><small>${a.w}, ${a.t}</small></span></li>`).join('')}</ul></div>`);
+def('team','Team and roles','Super admin',{dock:1},()=>`${topbar('Team and roles')}${list([['SP','Santosh Paraste','Super admin'],['PT','Priya Tiwari','Field officer'],['RK','Rakesh Kori','Field officer'],['NS','Neha Singh','Warehouse'],['AM','Arif Mansoori','Finance']].map(x=>row({av:x[0],t:x[1],s:x[2],act:'memberSheet',a:x[1],end:ic('chev')})))}${dock(btn(ic('plus')+'Invite member','data-act="inviteSheet"'))}`);
+
+const TABS={
+ donor:[['dhome','home','Home'],['campaigns','search','Explore'],['impact','image','Impact'],['history','doc','Giving'],['profile','user','Profile']],
+ seeker:[['shome','home','Home'],['requests','list','Requests'],['fundstatus','heart','Fundraiser'],['profile','user','Profile']],
+ field:[['nhome','home','Today'],['queue','pin','Visits'],['inventory','box','Stock'],['dispatch','truck','Drives'],['profile','user','Profile']],
+ admin:[['ahome','chart','Overview'],['approvals','check','Approvals'],['live','heart','Campaigns'],['finance','bank','Finance'],['profile','user','Profile']]};
+const HI={'Home':'होम','Explore':'खोजें','Impact':'असर','Giving':'दान','Profile':'प्रोफ़ाइल','Requests':'अनुरोध','Fundraiser':'फंडरेज़र','Today':'आज','Visits':'दौरे','Stock':'स्टॉक','Drives':'वितरण','Overview':'सारांश','Approvals':'मंज़ूरी','Campaigns':'अभियान','Finance':'हिसाब','Settings':'सेटिंग्स','Display':'डिस्प्ले','Dark mode':'डार्क मोड','Larger text':'बड़े अक्षर','Reduce motion':'कम एनीमेशन','Language':'भाषा','Preferences':'पसंद','Notifications':'सूचनाएँ','Privacy and security':'गोपनीयता और सुरक्षा','Support':'सहायता','Help and support':'मदद और सहायता','About LOHWS':'LOHWS के बारे में','Log out':'लॉग आउट','Account':'खाता','Your space':'आपकी जगह','Switch role':'भूमिका बदलें','Donate now':'अभी दान करें','Donate':'दान करें','Give in one tap':'एक टैप में दान','Needs your help now':'अभी मदद चाहिए','See all':'सब देखें','More ways to help':'मदद के और तरीके','Pledge goods':'सामान दान करें','Volunteer':'स्वयंसेवक','From the ground':'ज़मीन से','We serve':'हम सेवा करते हैं','Verified needs from Jabalpur, with proof of where your help goes.':'जबलपुर की जाँची हुई ज़रूरतें, आपकी मदद के सबूत के साथ।','We check every request with care. Your ID and phone number stay private.':'हम हर अनुरोध की ध्यान से जाँच करते हैं। आपका पहचान पत्र और फ़ोन नंबर निजी रहते हैं।','Namaste':'नमस्ते','What help do you need today?':'आज आपको कौन सी मदद चाहिए?','Request aid':'सहायता माँगें','Start a fundraiser':'फंडरेज़र शुरू करें','Your latest request':'आपका नया अनुरोध','Help close to you':'आपके पास मदद','Continue':'आगे बढ़ें','Next':'आगे','Get started':'शुरू करें','Verify':'सत्यापित करें','Send code':'कोड भेजें','Submit request':'अनुरोध भेजें','Submit for review':'जाँच के लिए भेजें','How will you use LOHWS?':'आप LOHWS कैसे इस्तेमाल करेंगे?','I want to give':'मैं दान देना चाहता हूँ','I need help':'मुझे मदद चाहिए','I am on the field team':'मैं फ़ील्ड टीम में हूँ','I am an administrator':'मैं प्रशासक हूँ','Enter your mobile number':'अपना मोबाइल नंबर डालें','Enter the code':'कोड डालें','My requests':'मेरे अनुरोध','My giving':'मेरा दान','Your impact':'आपका असर','Visit queue':'दौरे की सूची','Waiting for you':'आपका इंतज़ार','Money flow':'पैसे का हिसाब','Control':'नियंत्रण','Recent':'हाल के'};
+
+const $=s=>document.querySelector(s);
+const phone=$('#phone'),view=$('#view'),scrim=$('#scrim'),sheetEl=$('#sheet');
+let stack=[],timers=[],splashT;
+const cur=()=>stack[stack.length-1];
+
+function translate(el){ if(S.lang!=='hi')return; const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(HI[t])n.nodeValue=n.nodeValue.replace(t,HI[t])} }
+function makeScreen(id,p){const s=SCREENS[id];const el=document.createElement('div');el.className='screen'+(s.tab?' tabbed':'')+(s.dock?' docked':'');el.dataset.id=id;el.innerHTML=body(s,p);translate(el);return el}
+function body(s,p){const html=s.render(p);const i=html.indexOf('<div class="dock">');
+ /* dock sits outside the scroll area so it stays fixed */
+ if(i<0)return `<div class="scroll">${html}</div>`;
+ const t=document.createElement('template');t.innerHTML=html;const d=t.content.querySelector('.dock');d.remove();const w=document.createElement('div');w.append(t.content);return `<div class="scroll">${w.innerHTML}</div>${d.outerHTML}`}
+function roleFor(s){return s.role||S.role}
+function chrome(id){const s=SCREENS[id];if(s.group==='Getting started'&&id!=='login'&&id!=='otp')phone.dataset.role='';else phone.dataset.role=S.role;
+ const dm=S.theme==='dark';phone.dataset.theme=dm?'dark':'light';
+ $('#status').className=(s.dark||dm)?'light':'';phone.classList.toggle('large',S.large);document.body.classList.toggle('still',S.still);
+ document.querySelectorAll('#side .link').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+ document.querySelectorAll('.seg-side button').forEach(b=>b.classList.toggle('on',b.dataset.r===S.role));
+ drawTabs(id)}
+function mount(id,p,el){
+ clearInterval(timers.rot);clearInterval(timers.otp);clearTimeout(splashT);
+ if(id==='splash')splashT=setTimeout(()=>go('onboarding',null,'fade',true),4200);
+ if(id==='dhome'){let i=0;timers.rot=setInterval(()=>{const r=el.querySelector('#rot');if(!r)return;i=(i+1)%words().length;const n=r.cloneNode();n.textContent=words()[i];r.replaceWith(n)},2000)}
+ if(id==='otp'){let t=30;timers.otp=setInterval(()=>{const b=el.querySelector('#timer');if(b&&t>0){b.textContent=--t;if(!t){const r=el.querySelector('#resend');r.disabled=false;r.textContent='Resend code'}}},1000);setTimeout(()=>el.querySelector('#otpIn')?.focus({preventScroll:true}),450)}
+ const c=el.querySelector('#sig');if(c)signature(c)}
+function show(dir){const {id,p}=cur();closeSheet();const old=view.lastElementChild;const el=makeScreen(id,p);view.append(el);[...view.children].slice(0,-2).forEach(n=>n.remove());
+ chrome(id);mount(id,p,el);
+ if(!old)return;
+ if(S.still||dir==='none'){old.remove();return}
+ old.style.pointerEvents='none';
+ const o={duration:420,easing:'cubic-bezier(.22,.9,.28,1)',fill:'both'};let a;
+ if(dir==='push'){el.animate([{transform:'translateX(100%)'},{transform:'none'}],o);a=old.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-26%)',filter:'brightness(.85)'}],o)}
+ else if(dir==='pop'){view.insertBefore(el,old);el.animate([{transform:'translateX(-26%)'},{transform:'none'}],o);a=old.animate([{transform:'none'},{transform:'translateX(100%)'}],o)}
+ else{a=el.animate([{opacity:0,transform:'scale(.975)'},{opacity:1,transform:'none'}],{...o,duration:300})}
+ a.onfinish=()=>old.remove();setTimeout(()=>old.isConnected&&old!==view.querySelector('.screen:last-child')&&old.remove(),700)}
+function go(id,p,dir='push',replace){if(!SCREENS[id])return;const s=SCREENS[id];if(s.role&&s.role!==S.role)S.role=s.role;
+ if(cur()&&cur().id===id&&cur().p===p&&dir!=='fade')return;
+ if(id==='otp'){S.otp='';S.tries=3}
+ if(s.tab){stack=[{id,p}];dir=dir==='push'?'fade':dir}else if(replace)stack[stack.length-1]={id,p};else stack.push({id,p});
+ show(dir)}
+const home=()=>({donor:'dhome',seeker:'shome',field:'nhome',admin:'ahome'}[S.role]);
+function back(){if(stack.length>1){stack.pop();show('pop')}else{const h=home();if(cur().id!==h){stack=[{id:h}];show('pop')}}}
+function refresh(){const el=view.lastElementChild,{id,p}=cur();const y=el.querySelector('.scroll').scrollTop;const xs=[...el.querySelectorAll('.chips,.hscroll')].map(n=>n.scrollLeft);
+ el.innerHTML=body(SCREENS[id],p);el.classList.add('calm');translate(el);el.querySelector('.scroll').scrollTop=y;el.querySelectorAll('.chips,.hscroll').forEach((n,i)=>n.scrollLeft=xs[i]||0);chrome(id);mount(id,p,el)}
+
+/* animated notch tab bar */
+let notchX=null,raf,tabRole;
+function notchPath(x){const W=366,H=72,r=26,h=38;const a=Math.max(x-h,0),b=Math.min(x+h,W),l=Math.min(r,a),m=Math.min(r,W-b);
+ return `M0 ${r}Q0 0 ${l} 0H${a}C${x-24} 0 ${x-28} 36 ${x} 36S${x+24} 0 ${b} 0H${W-m}Q${W} 0 ${W} ${r}V${H-r}Q${W} ${H} ${W-r} ${H}H${r}Q0 ${H} 0 ${H-r}Z`}
+const tabX=(i,n,w)=>14+(i+.5)*(w-28)/n;
+function drawTabs(id){const bar=$('#tabbar'),t=TABS[S.role];const idx=t.findIndex(x=>x[0]===id);const vis=SCREENS[id].tab&&idx>=0;bar.classList.toggle('hide',!vis);if(!vis)return;
+ const nav=$('#tabs');if(tabRole!==S.role+S.lang){tabRole=S.role+S.lang;nav.innerHTML=t.map(([s,i,l])=>`<button data-tab="${s}">${ic(i)}<span>${S.lang==='hi'?HI[l]||l:l}</span></button>`).join('');notchX=null}
+ const n={donor:0,seeker:0,field:fieldReqs().filter(r=>!r.rec).length,admin:pendingR().length+pendingF().length};
+ [...nav.children].forEach((b,i)=>{b.classList.toggle('on',i===idx);b.setAttribute('aria-current',i===idx?'page':'false');b.querySelector('.badge')?.remove();if(i===1&&n[S.role])b.insertAdjacentHTML('beforeend',`<i class="badge">${n[S.role]}</i>`)});
+ const w=(phone.clientWidth-24),to=tabX(idx,t.length,w);const svg=$('#tabbar svg.bg');svg.setAttribute('viewBox','0 0 366 72');svg.setAttribute('preserveAspectRatio','none');
+ const from=notchX??to,t0=performance.now();cancelAnimationFrame(raf);
+ const step=now=>{const k=S.still?1:Math.min(1,(now-t0)/480),e=1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);notchX=from+(to-from)*e;$('#notch').setAttribute('d',notchPath(notchX*366/w));$('#orb').style.transform=`translateX(${notchX-26}px)`;if(k<1)raf=requestAnimationFrame(step)};step(t0)}
+
+function toast(m){const t=$('#toast');t.innerHTML=ic('info')+`<span>${m}</span>`;t.classList.add('show');clearTimeout(timers.toast);timers.toast=setTimeout(()=>t.classList.remove('show'),2400)}
+function sheet(h){sheetEl.innerHTML=h;translate(sheetEl);sheetEl.classList.add('show');scrim.classList.add('show')}
+function closeSheet(){sheetEl.classList.remove('show');scrim.classList.remove('show')}
+const confirmSheet=(t,s,label,act,a='',cls='')=>sheet(`<p class="lead">${t}<small>${s}</small></p><div class="pad btns">${btn('Cancel','data-act="close"','line')}${btn(label,`data-act="${act}" data-a="${a}"`,cls)}</div>`);
+function signature(c){const x=c.getContext('2d');x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#161C4A';let d=0;
+ const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{d=1;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};c.onpointermove=e=>{if(d){x.lineTo(...pt(e));x.stroke();c.dataset.signed=1}};c.onpointerup=c.onpointercancel=()=>d=0}
+function confetti(){if(S.still)return;const v=view.lastElementChild;['#FFAE1F','#D6336C','#2B62E3','#0F8563'].forEach(c=>{for(let i=0;i<9;i++){const e=document.createElement('i');e.className='confetti';e.style.cssText=`background:${c};--x:${Math.random()*360-180}px;--y:${Math.random()*320-90}px;--r:${Math.random()*600}deg;animation-delay:${.2+Math.random()*.2}s;opacity:0;animation-fill-mode:backwards`;v.append(e);setTimeout(()=>e.remove(),1900)}})}
+const success=k=>{stack=[{id:home()},{id:'done',p:k}];show('push');confetti()};
+const need=(c,m)=>{if(!c)toast(m);return c};
+const phoneOk=v=>/^\d{10}$/.test(v);
+
+const A={
+ back, home:()=>go(home(),null,'pop'), close:closeSheet,
+ skipSplash:()=>go('onboarding',null,'fade',true),
+ onbNext:()=>{if(S.onb<2){S.onb++;refresh();view.lastElementChild.querySelector('.copy').animate([{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})}else go('language')},
+ set:a=>{const [k,v]=a.split('|');if(k.startsWith('seg.'))S.seg[k.slice(4)]=v;else put(k,k==='give.amt'?+v:v);save();refresh()},
+ flip:k=>{if(k.startsWith('seg.'))S.seg[k.slice(4)]=!S.seg[k.slice(4)];else put(k,!get(k));save();refresh()},
+ tog:k=>{S.tog[k]=!S.tog[k];refresh()},
+ theme:()=>{S.theme=S.theme==='dark'?'light':'dark';save();refresh()},
+ toast:m=>toast(m),
+ upload:(k,el)=>{el.disabled=true;el.innerHTML=`<span style="flex:1">Uploading<div class="bar" style="margin-top:8px"><i style="--w:100%"></i></div></span>`;const at=cur();setTimeout(()=>{if(k.startsWith('seg.'))S.seg[k.slice(4)]=1;else put(k,1);if(cur()===at)refresh()},950)},
+ qty:a=>{const [k,d]=a.split('|');put(k,Math.max(0,(get(k)||0)+ +d));refresh()},
+ pickRole:r=>{S.role=r;S.mobile='';go('login')},
+ guest:()=>{S.role='donor';go('donate');},
+ sampleMobile:()=>{S.mobile='9800000010';refresh()},
+ sendOtp:()=>{if(need(phoneOk(S.mobile),'Enter a 10-digit mobile number')){go('otp');setTimeout(()=>toast('Demo code sent: 482173'),500)}},
+ resend:()=>{S.otp='';S.tries=3;refresh();toast('Demo code sent again: 482173')},
+ fillOtp:()=>{S.otp='482173';refresh()},
+ verify:p=>{if(S.otp!=='482173'||!S.tries){const full=S.otp.length===6;if(full&&S.tries){S.tries--;S.otp='';refresh()}const b=view.lastElementChild.querySelector('#otpBox');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+  return toast(!S.tries?'No attempts left. Resend the code.':full?'Wrong code. Demo code is 482173.':'Enter all 6 digits')}
+  if(p==='fund'){S.fund.verified=1;back();setTimeout(()=>toast('Mobile number verified'),300)}else{stack=[];go(home(),null,'fade');toast('Signed in')}},
+ roleSheet:()=>sheet(`<p class="lead">Switch workspace<small>Available in this demo. In the real app your role comes from your account.</small></p>${list([['donor','heart','Donor'],['seeker','gift','Requirement taker'],['field','users','NGO field team'],['admin','shield','Super admin']].map(x=>row({i:x[1],t:x[2],act:'switchRole',a:x[0],end:S.role===x[0]?ic('check'):''})))}`),
+ switchRole:r=>{S.role=r;stack=[];go(home(),null,'fade')},
+ logoutSheet:()=>confirmSheet('Log out?','You can sign in again with your mobile number.','Log out','logout','','red'),
+ logout:()=>{stack=[];go('roles',null,'fade')},
+ deleteSheet:()=>confirmSheet('Delete your account?','Receipts already issued are kept for records.','Request deletion','deleted','','red'),
+ deleted:()=>{closeSheet();toast('Deletion request sent')},
+ markRead:()=>{S.read[S.role]=1;toast('All marked as read')},
+ saveBack:m=>{back();setTimeout(()=>toast(m),300)},
+ shareSheet:()=>sheet(`<p class="lead">Share</p><div class="card"><div class="apps">${['WhatsApp','Messages','Email','Copy link'].map(a=>`<button data-act="shared" data-a="${a}"><i>${a[0]}</i>${a}</button>`).join('')}</div></div>`),
+ shared:a=>{closeSheet();toast(a==='Copy link'?'Link copied':'Opening '+a)},
+ like:()=>toast('Your thanks reached the team'),
+ giveGeneral:()=>{S.give.to='Where it is needed most';S.give.fid=null;go('donate')},
+ giveFund:id=>{const f=byId(S.funds,id);S.give.to=f.title;S.give.fid=id;S.role='donor';go('donate')},
+ sampleGive:()=>{S.give.name='Anita Verma';S.give.mobile='9800000020';refresh()},
+ pay:m=>{if(need(+S.give.amt>0,'Enter an amount')&&need(S.give.name.trim(),'Enter your name for the receipt')&&need(phoneOk(S.give.mobile),'Enter a 10-digit mobile number'))go(m==='upi'?'upi':'cardpay',m)},
+ complete:(m,el)=>{el.disabled=true;el.textContent='Processing';setTimeout(()=>{const no='SAMPLE-0'+(458+S.donations.length-3);S.donations.unshift({no,amt:+S.give.amt,to:S.give.to,date:'30 Nov 2026',method:m});const f=S.funds.find(f=>f.id===S.give.fid);if(f){f.raised+=+S.give.amt;f.donors++}S.txns.unshift({u:m+' demo',a:+S.give.amt,r:no,m:1});log('Donor (demo)',`Receipt ${no} issued for ${inr(S.give.amt)}`);stack=[{id:'dhome'},{id:'receipt',p:no}];show('push');confetti()},1100)},
+ sendPledge:()=>{const items=['Blankets','School kits','Grocery kits'].filter(k=>S.pledge[k]);if(!need(items.length,'Add at least one item'))return;if(S.pledge.mode==='Pickup'&&!need(S.pledge.address.trim(),'Add a pickup address'))return;items.forEach(k=>{S.lastPledge='PL-'+(222+S.pledges.length-3);S.pledges.unshift({id:S.lastPledge,who:'Anita Verma',item:k,qty:S.pledge[k],mode:S.pledge.mode,status:'Waiting'})});S.seg.hist='Pledges';success('pledge')},
+ applyVol:()=>{if(need(S.vol.name.trim(),'Enter your name'))go('pass')},
+ copy:c=>{navigator.clipboard?.writeText(c).catch(()=>{});toast('Code copied')},
+ after:t=>{if(!t)return A.home();if(t==='track'){stack=[{id:'shome'},{id:'track',p:S.lastReq}];show('push')}else if(t==='manifest'){stack=[{id:'dispatch'},{id:'manifest',p:S.lastDrive}];show('push')}else go(t)},
+ newReq:()=>go('req1'),
+ locate:()=>{S.req.house=S.req.house||'House 14, Water tank road';S.req.landmark='Near Ranjhi bus stand';S.req.area='Ranjhi';refresh();toast('Demo location added')},
+ voice:()=>{S.req.story='Nights are very cold and we have no warm blankets. My daughter also needs school shoes.';refresh()},
+ next:to=>{const q=S.req,n=cur().id;if(n==='req2'&&!need(q.house.trim()&&q.landmark.trim(),'Add your address and a landmark'))return;if(n==='req2'&&q.area==='Other city / state'&&!need(q.city.trim()&&q.district.trim()&&q.state.trim(),'Add your city, district and state'))return;if(n==='req3'){if(q.type==='goods'&&!need(Object.values(q.items).some(Boolean),'Add at least one item'))return;if(q.type==='service'&&!need(+q.amount>0,'Enter the amount on your bill'))return;if(!need(q.story.trim(),'Tell us why it is urgent'))return}if(n==='req4'){if(!need(q.id,'Add your ID document'))return;if(q.type==='service'&&!need(q.bill,'Add the bill or quotation'))return}
+  if(S.jumped){S.jumped=0;back()}else go(to)},
+ jump:to=>{S.jumped=1;go(to)},
+ submitReq:()=>{const q=S.req;const it=Object.entries(q.items).filter(x=>x[1]).map(x=>`${x[1]} × ${x[0]}`);if(!need(q.house.trim()&&q.story.trim()&&q.id&&(q.type==='goods'?it.length:+q.amount>0&&q.bill),'Complete every required step first'))return;
+  S.lastReq='LOHWS-REQ-2026-0'+(852+S.requests.length-5);S.requests.unshift({id:S.lastReq,mine:1,name:'Sunita Bai',area:q.area==='Other city / state'?`${q.city}, ${q.state}`:q.area,landmark:q.landmark,type:q.type,title:q.type==='goods'?it[0].replace(/^\d+ × /,'')+(it.length>1?` and ${it.length-1} more`:''):q.service,items:q.type==='goods'?it:[`${q.service}, ${inr(q.amount)}`],status:0,route:q.route,story:q.story,when:'30 Nov'});log('Applicant',`Submitted ${S.lastReq}`);S.req=fresh().req;success('req')},
+ confirmSig:id=>{if(!need(view.lastElementChild.querySelector('#sig').dataset.signed,'Please sign in the box'))return;const r=byId(S.requests,id);r.status=3;r.done=1;log('Beneficiary',`Confirmed receipt for ${r.id}`);success('receipt')},
+ clearSig:()=>{const c=view.lastElementChild.querySelector('#sig');c.getContext('2d').clearRect(0,0,c.width,c.height);delete c.dataset.signed},
+ fundOtp:()=>{if(need(phoneOk(S.fund.mobile),'Enter a 10-digit mobile number')){go('otp','fund');setTimeout(()=>toast('Demo code sent: 482173'),500)}},
+ addPhoto:()=>{S.fund.photos++;refresh()},rmPhoto:()=>{S.fund.photos--;refresh()},
+ sampleFund:()=>{Object.assign(S.fund,{name:'Sunita Bai',mobile:S.fund.mobile||'9800000010',address:'House 14, Ranjhi, Jabalpur. Near Ranjhi bus stand',photos:3,story:'My son needs a surgery next month. We have a hospital estimate and need help to pay it.',amount:'24000',proof:1});refresh();toast('Demo details added. Now verify the number.')},
+ submitFund:()=>{const f=S.fund;if(!(need(f.name.trim(),'Add your full name')&&need(f.verified,'Verify your mobile number first')&&need(f.address.trim(),'Add your address and landmark')&&need(f.photos,'Add at least one photo')&&need(f.story.trim(),'Tell your full story')))return;
+  S.lastFund='LOHWS-FUND-2026-0'+(122+S.funds.length-5);S.funds.unshift({id:S.lastFund,mine:1,title:`${f.cat} support for ${f.name}`,name:f.name,area:'Ranjhi',cat:f.cat,art:{Medical:'med',Education:'school'}[f.cat]||'home',goal:+f.amount||10000,raised:0,donors:0,days:30,status:'review',story:f.story});log('Applicant',`Submitted ${S.lastFund}`);S.fund=fresh().fund;success('fund')},
+ sendInfo:id=>{const f=byId(S.funds,id);f.status='review';f.reason='';log('Applicant',`Added a document to ${id}`);refresh();toast('Document sent for review')},
+ reportSheet:id=>confirmSheet('Report this campaign?','The super admin will check it and can freeze it.','Send report','report',id,'red'),
+ report:id=>{log('Donor (demo)',`Reported ${id}`);closeSheet();toast('Report sent to LOHWS')},
+ docSheet:t=>sheet(`<p class="lead">${t}<small>Sample preview. Real files are encrypted and only open for verifiers.</small></p><div class="card" style="height:190px;padding:0;overflow:hidden">${art(t.includes('Video')?'home':'school')}</div><div class="pad" style="margin-top:14px">${btn('Close','data-act="close"','soft')}</div>`),
+ assignSheet:id=>sheet(`<p class="lead">Assign a field officer</p>${list(['Priya Tiwari','Rakesh Kori','Neha Singh'].map(n=>row({av:n.split(' ').map(x=>x[0]).join(''),t:n,act:'assign',a:id+'|'+n})))}`),
+ assign:a=>{const [id,n]=a.split('|');byId(S.requests,id).officer=n;log('Field team',`Assigned ${n} to ${id}`);closeSheet();refresh();toast(n+' assigned')},
+ startVisit:id=>{S.visit=fresh().visit;byId(S.requests,id).status=1;go('visit',id)},
+ visitPhoto:()=>{S.visit.photos++;refresh()},
+ sendVisit:id=>{const v=S.visit;if(!(need(v.photos,'Take at least one photo')&&need(v.note.trim(),'Write your visit notes')&&need(v.rec,'Choose a recommendation')))return;const r=byId(S.requests,id);r.rec=v.rec;r.note=v.note;r.status=1;log('Field officer Priya Tiwari',`Recommended "${v.rec}" for ${id}`);success('visit')},
+ qc:a=>{const [id,d]=a.split('|');const m=byId(S.pledges,id).qty;S.qc.ok=Math.min(m,Math.max(0,(S.qc.ok??m)+ +d));refresh()},
+ addStock:id=>{const p=byId(S.pledges,id),ok=S.qc.ok??p.qty;p.status='In stock';p.ok=ok;p.bad=p.qty-ok;const s=S.stock.find(s=>s.n===p.item);if(s)s.q+=ok;S.batches.unshift({id:'B-'+(100+S.batches.length),item:p.item,qty:ok,source:p.who,date:'30 Nov 2026',condition:p.qty-ok?'Mixed':'Good',damaged:p.qty-ok});S.qc.ok=null;log('Field team',`Added ${ok} ${p.item.toLowerCase()} from ${p.id} to stock`);back();setTimeout(()=>toast(`${ok} added to stock`),300)},
+ driveSheet:()=>sheet(`<p class="lead">New dispatch list<small>Choose what you are taking out.</small></p>${list(S.stock.slice(0,3).map(s=>row({i:s.i,t:s.n,s:`${s.q} available`,act:'newDrive',a:s.n})))}`),
+ newDrive:n=>{const s=S.stock.find(s=>s.n===n),q=Math.min(40,s.q);s.q-=q;const id='DR-'+(32+S.drives.length-2);S.drives.unshift({id,n:n+' drive',date:'Date to be set',item:n,plan:q,status:'Planned',people:[]});log('Field team',`Created drive ${id}`);closeSheet();go('manifest',id)},
+ recipientSheet:id=>sheet(`<p class="lead">Add recipient</p><div class="field"><label>Name</label><input class="inp" id="recName" placeholder="Name of the person"></div><div class="pad">${btn('Add and take signature',`data-act="addRec" data-a="${id}"`)}</div>`),
+ addRec:id=>{const n=sheetEl.querySelector('#recName').value.trim();if(!need(n,'Enter a name'))return;const d=byId(S.drives,id);d.people.push({n,s:0});go('drivesign',`${id}|${d.people.length-1}`)},
+ signFor:a=>go('drivesign',a),
+ saveDriveSig:a=>{if(!need(view.lastElementChild.querySelector('#sig').dataset.signed,'Take a signature first'))return;const [id,i]=a.split('|');byId(S.drives,id).people[i].s=1;S.lastDrive=id;log('Field team',`Recorded a handover on ${id}`);success('drive')},
+ toFunds:()=>{S.seg.ap='Fundraisers';go('approvals')},
+ approve:a=>{const [k,id]=a.split('|');if(k==='r'){const r=byId(S.requests,id);r.status=2;r.info='';}else{const f=byId(S.funds,id);f.status='live';f.reason=''}log('Super admin',`Approved and published ${id}`);back();setTimeout(()=>toast('Approved and published'),300)},
+ reasonSheet:a=>{const [,,w]=a.split('|');S.reason='';sheet(`<p class="lead">${w==='reject'?'Why are you rejecting?':'What is missing?'}<small>The applicant will see this message.</small></p>${field('Message','reason',w==='reject'?'Give a clear reason':'e.g. Upload a clear photo of the estimate',{area:1,req:1})}<div class="pad">${btn(w==='reject'?'Reject request':'Ask for more info',`data-act="decline" data-a="${a}"`,w==='reject'?'red':'')}</div>`)},
+ decline:a=>{const [k,id,w]=a.split('|');const m=S.reason.trim();if(!need(m,'Write a message for the applicant'))return;if(k==='r'){const r=byId(S.requests,id);if(w==='reject')r.rejected=m;else r.info=m}else{const f=byId(S.funds,id);f.status=w==='reject'?'rejected':'info';f.reason=m}log('Super admin',`${w==='reject'?'Rejected':'Asked for more information on'} ${id}`);back();setTimeout(()=>toast('Applicant notified'),300)},
+ freezeSheet:id=>confirmSheet('Freeze this campaign?','New donations stop at once until you unfreeze it.','Freeze now','freeze',id,'red'),
+ freeze:id=>{byId(S.funds,id).status='frozen';log('Super admin',`Froze ${id}`);closeSheet();refresh();toast('Campaign frozen')},
+ unfreeze:id=>{byId(S.funds,id).status='live';log('Super admin',`Unfroze ${id}`);refresh();toast('Campaign is live again')},
+ matchSheet:i=>confirmSheet('Create the missing receipt?',`${inr(S.txns[i].a)} from ${S.txns[i].u} has no receipt.`,'Create and match','match',i),
+ match:i=>{S.txns[i].m=1;S.txns[i].r='SAMPLE-0454';log('Super admin',`Matched bank entry ${S.txns[i].u}`);closeSheet();refresh();toast('Entry matched')},
+ ngoSet:a=>{const [i,s]=a.split('|');S.ngos[i].s=s;log('Super admin',`${s==='Active'?'Granted':'Suspended'} access for ${S.ngos[i].n}`);refresh();toast(s==='Active'?'Access granted':'Access suspended')},
+ memberSheet:n=>sheet(`<p class="lead">${n}</p>${list(['Change role','Set assigned areas','Pause access'].map(t=>row({t,act:'memberDo',a:t,end:ic('chev')})))}`),
+ memberDo:t=>{closeSheet();toast(t+': opens here')},
+ inviteSheet:()=>sheet(`<p class="lead">Invite a member</p><div class="field"><label>Mobile number</label><input class="inp" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div><div class="pad">${btn('Send invite','data-act="invited"')}</div>`),
+ invited:()=>{closeSheet();toast('Invite sent by SMS')},
+ emailReceipt:()=>{if(!need(/^\S+@\S+\.\S+$/.test(S.give.email.trim()),'Enter an email address'))return;toast('Receipt emailed to '+S.give.email.trim())},
+ payoutSheet:id=>{const f=byId(S.funds,id);S.payout={amount:String(f.raised),bill:'',proof:0};sheet(`<p class="lead">Release funds<small>${esc(f.title)} · ${f.id}</small></p>${field('Amount to release (₹)','payout.amount','e.g. 22500',{req:1,mode:'numeric'})}${field('Bill or invoice reference','payout.bill','e.g. College receipt 2210',{req:1})}<div class="field"><label>Proof of payment <em>*</em></label>${upload('payout.proof','doc','Upload paid bill or receipt','Photo or PDF')}</div><div class="pad">${btn('Record payment and proof',`data-act="recordPayout" data-a="${id}"`,'green')}</div>`)},
+ recordPayout:id=>{const p=S.payout;if(!(need(+p.amount>0,'Enter the amount released')&&need(p.bill.trim(),'Add the bill reference')&&need(p.proof,'Upload the proof of payment')))return;const f=byId(S.funds,id);S.payouts.unshift({fid:id,amt:+p.amount,bill:p.bill.trim(),date:'30 Nov 2026',proof:1,note:'Paid directly against the submitted bill. Proof is visible to donors.'});log('Super admin',`Released ${inr(p.amount)} for ${id}`);closeSheet();if(cur().id==='payout')refresh();else go('payout');toast('Payment and proof posted')}
+};
+
+/* events */
+phone.addEventListener('click',e=>{const b=e.target.closest('button,[data-act],[data-go]');if(!b||!phone.contains(b))return;
+ if(b.classList.contains('btn')&&!S.still){const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,k=r.width/b.offsetWidth||1,s=document.createElement('i');s.className='ripple';s.style.cssText=`width:${d/k}px;height:${d/k}px;left:${(e.clientX-r.left-d/2)/k}px;top:${(e.clientY-r.top-d/2)/k}px`;b.append(s);setTimeout(()=>s.remove(),600)}
+ if(b.dataset.tab){if(cur().id!==b.dataset.tab)go(b.dataset.tab,null,'fade');else view.lastElementChild.querySelector('.scroll').scrollTo({top:0,behavior:'smooth'});return}
+ if(b.dataset.go){go(b.dataset.go,b.dataset.p||undefined);return}
+ if(b.dataset.act)A[b.dataset.act]?.(b.dataset.a,b)});
+phone.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='otpIn'){S.otp=t.value=t.value.replace(/\D/g,'').slice(0,6);t.parentNode.querySelectorAll('span').forEach((s,i)=>{s.textContent=S.otp[i]||'';s.className=S.otp[i]?'f':i===S.otp.length?'cur':''});return}
+ const k=t.dataset.bind;if(!k)return;if(k==='mobile'||k.endsWith('.mobile')||k.endsWith('amt')||k.endsWith('amount'))t.value=t.value.replace(/\D/g,'');put(k,t.value);
+ if(k==='fund.mobile'&&S.fund.verified){S.fund.verified=0;refresh()}
+ const live=t.dataset.live;if(live){const n=view.lastElementChild.querySelector('#'+live);n.innerHTML=live==='campList'?campList():payBtn()}});
+scrim.onclick=closeSheet;
+/* swipe from the left edge to go back */
+let sx=null;phone.addEventListener('pointerdown',e=>{const r=phone.getBoundingClientRect();sx=(e.clientX-r.left<28)?e.clientX:null});
+phone.addEventListener('pointerup',e=>{if(sx!==null&&e.clientX-sx>70&&stack.length>1)back();sx=null});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){sheetEl.classList.contains('show')?closeSheet():back()}});
+
+/* presentation panel */
+const GROUPS=['Getting started','Public website','Donor','Requirement taker','NGO field team','Super admin','Shared'];
+$('#nav').innerHTML=GROUPS.map((g,i)=>`<details ${i<2?'open':''}><summary>${g}</summary>${Object.values(SCREENS).filter(s=>s.group===g).map(s=>`<button class="link" data-s="${s.id}">${s.label}</button>`).join('')}</details>`).join('');
+const ROLE_OF={'Public website':'donor',Donor:'donor','Requirement taker':'seeker','NGO field team':'field','Super admin':'admin'};
+function jumpTo(id,role){const s=SCREENS[id];S.role=role||s.role||ROLE_OF[s.group]||S.role;const h=home();stack=(s.tab||s.group==='Getting started')?[]:[{id:h}];if(id==='onboarding')S.onb=0;stack.push({id,p:id==='done'?'req':undefined});show('fade');$('#overview').classList.remove('show');$('#side').classList.remove('open');$('#ovBtn').textContent='View all screens'}
+$('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)jumpTo(b.dataset.s);
+ if(b.dataset.r){S.role=b.dataset.r;jumpTo(home(),b.dataset.r)}
+ if(b.id==='replay')jumpTo('splash');
+ if(b.id==='dm'){A.theme();if($('#overview').classList.contains('show'))overview()}
+ if(b.id==='reset'){const keep={theme:S.theme,lang:S.lang,large:S.large,still:S.still};S=Object.assign(fresh(),keep);jumpTo('splash');toast('Demo data reset')}
+ if(b.id==='ovBtn'){const o=$('#overview');if(o.classList.contains('show')){o.classList.remove('show');b.textContent='View all screens'}else{overview();o.classList.add('show');b.textContent='Back to the app';$('#side').classList.remove('open')}}});
+function overview(){const o=$('#overview'),role=S.role;o.innerHTML='';GROUPS.forEach(g=>{const list=Object.values(SCREENS).filter(s=>s.group===g);const h=document.createElement('h2');h.textContent=`${g} (${list.length})`;const grid=document.createElement('div');grid.className='ov-grid';
+ list.forEach(s=>{S.role=s.role||ROLE_OF[g]||'donor';const t=document.createElement('div');t.className='thumb still';t.tabIndex=0;t.setAttribute('role','button');const ph=document.createElement('div');ph.className='phone'+(S.large?' large':'');ph.dataset.theme=S.theme;ph.dataset.role=g==='Getting started'&&!['login','otp'].includes(s.id)?'':S.role;
+  const el=makeScreen(s.id,s.id==='done'?'req':undefined);el.querySelectorAll('[id]').forEach(n=>{if(n.id!=='rot')n.removeAttribute('id')});ph.append(el);
+  const tabs=TABS[S.role],i=tabs.findIndex(x=>x[0]===s.id);if(s.tab&&i>=0){const x=tabX(i,tabs.length,366);ph.insertAdjacentHTML('beforeend',`<div style="position:absolute;left:12px;right:12px;bottom:14px;height:72px"><svg style="position:absolute;inset:0;overflow:visible" width="366" height="72"><path d="${notchPath(x)}" fill="#161C4A"/></svg><div style="position:absolute;top:-21px;left:${x-26}px;width:52px;height:52px;border-radius:50%;background:#FFAE1F"></div><div id="tabs">${tabs.map((y,j)=>`<button class="${i===j?'on':''}">${ic(y[1])}<span>${y[2]}</span></button>`).join('')}</div></div>`);ph.querySelector('#tabs').className='ovtabs';ph.querySelector('.ovtabs').removeAttribute('id');}
+  const box=document.createElement('div');box.className='box';box.append(ph);const cap=document.createElement('span');cap.textContent=s.label;t.append(box,cap);const r=S.role;t.onclick=()=>jumpTo(s.id,r);t.onkeydown=e=>{if(e.key==='Enter')t.onclick()};grid.append(t)});o.append(h,grid)});S.role=role}
+function fit(){if(innerWidth<=500){$('#phoneWrap').style.cssText='';$('#frame').style.transform='';return}const st=$('#stage');const k=Math.min(1,(st.clientHeight-28)/868,(st.clientWidth-24)/414);$('#frame').style.transform=`scale(${k})`;const w=$('#phoneWrap');w.style.width=414*k+'px';w.style.height=868*k+'px'}
+addEventListener('resize',()=>{fit();if(cur()){notchX=null;drawTabs(cur().id)}});
+$('#sideToggle').onclick=()=>$('#side').classList.toggle('open');
+fit();go('splash',undefined,'none');
+
+</script>
+</body>
+</html>
