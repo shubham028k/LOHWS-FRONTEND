@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: lohws-frontend
+    runtime: static
+    plan: free
+    branch: main
+    autoDeploy: yes
+    buildCommand: ""
+    staticPublishPath: ./
