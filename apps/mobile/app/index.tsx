@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, BackHandler, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
@@ -9,10 +10,47 @@ function getMockupUrl() {
   return `${base}?v=62`;
 }
 
+// The mockup owns its own screen stack. Sending Android's back press into its
+// `back()` function keeps the app open and navigates one screen back instead.
+const BACK_SCRIPT = `
+  (function () {
+    try {
+      if (typeof back === 'function') {
+        back();
+        return;
+      }
+    } catch (error) {}
+
+    try {
+      if (window.history && window.history.length > 1) {
+        window.history.back();
+      }
+    } catch (error) {}
+  })();
+  true;
+`;
+
 export default function Index() {
+  const webViewRef = useRef<WebView>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      const webView = webViewRef.current;
+      if (!webView) return false;
+
+      webView.injectJavaScript(BACK_SCRIPT);
+      return true;
+    });
+
+    return () => subscription.remove();
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <WebView
+        ref={webViewRef}
         source={{ uri: getMockupUrl() }}
         style={styles.webview}
         javaScriptEnabled
