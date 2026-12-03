@@ -11,7 +11,7 @@ import { BankPay, Impact, Pledge, Receipt, Recipients } from './screens/DonorExt
 import { Queue, Stock } from './screens/Field';
 import { Home } from './screens/Home';
 import { Profile } from './screens/Profile';
-import { NewRequest, Requests } from './screens/Seeker';
+import { ConfirmReceipt, Fundraiser, FundraiserStatus, NewRequest, Requests, Track } from './screens/Seeker';
 import {
   About,
   Contact,
@@ -197,9 +197,29 @@ export function AppRoot() {
       case 'pass':
         return <VolunteerPass onBack={pop} name={name} />;
       case 'requests':
-        return <Requests onNew={() => push({ name: 'newRequest' })} />;
+        return (
+          <Requests
+            onNew={() => push({ name: 'newRequest' })}
+            onOpen={(id) => push({ name: 'track', id })}
+            onFundraiser={() => push({ name: 'fundform' })}
+          />
+        );
       case 'newRequest':
         return <NewRequest onBack={pop} onDone={() => setStack([{ name: 'requests' }])} />;
+      case 'track':
+        return <Track id={current.id} onBack={pop} onSign={(id) => push({ name: 'sign', id })} />;
+      case 'sign':
+        return (
+          <ConfirmReceipt
+            id={current.id}
+            onBack={pop}
+            onDone={() => setStack([{ name: 'requests' }])}
+          />
+        );
+      case 'fundform':
+        return <Fundraiser onBack={pop} onDone={() => setStack([{ name: 'fundstatus' }])} />;
+      case 'fundstatus':
+        return <FundraiserStatus onBack={pop} />;
       case 'queue':
         return <Queue />;
       case 'stock':
