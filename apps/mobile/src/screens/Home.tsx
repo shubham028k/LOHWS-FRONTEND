@@ -194,7 +194,7 @@ function FieldHome({ name, onNavigate }: { name: string; onNavigate: Props['onNa
 
         <SectionHeader title="Next visit" action="Open queue" onAction={() => onNavigate({ name: 'queue' })} />
         {queue[0] ? (
-          <Card onPress={() => onNavigate({ name: 'queue' })} style={{ gap: S.sm }}>
+          <Card onPress={() => onNavigate({ name: 'case', id: queue[0]?.id ?? '' })} style={{ gap: S.sm }}>
             <View style={st.rowBetween}>
               <Badge label={queue[0].priority} tone="warn" />
               <Text style={st.tinyId}>{queue[0].id}</Text>
@@ -228,7 +228,12 @@ function FieldHome({ name, onNavigate }: { name: string; onNavigate: Props['onNa
         <View style={st.actionRow}>
           <ActionTile icon="📋" label="Queue" onPress={() => onNavigate({ name: 'queue' })} />
           <ActionTile icon="📦" label="Stock" onPress={() => onNavigate({ name: 'stock' })} />
-          <ActionTile icon="🚚" label="Dispatch" onPress={() => onNavigate({ name: 'queue' })} />
+          <ActionTile icon="🚚" label="Drives" onPress={() => onNavigate({ name: 'drives' })} />
+        </View>
+        <View style={st.actionRow}>
+          <ActionTile icon="🗂️" label="Batches" onPress={() => onNavigate({ name: 'batches' })} />
+          <ActionTile icon="📥" label="Pledges" onPress={() => onNavigate({ name: 'intake' })} />
+          <ActionTile icon="✅" label="QC" onPress={() => onNavigate({ name: 'batches' })} />
         </View>
       </Body>
     </Screen>

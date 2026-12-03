@@ -9,6 +9,16 @@ import { AuthFlow } from './screens/Auth';
 import { CampaignDetail, Campaigns, Donate, History } from './screens/Donor';
 import { BankPay, Impact, Pledge, Receipt, Recipients } from './screens/DonorExtra';
 import { Queue, Stock } from './screens/Field';
+import {
+  Batches,
+  CaseDetails,
+  DispatchDrives,
+  DriveSign,
+  Manifest,
+  PledgeIntake,
+  QualityCheck,
+  VisitReport,
+} from './screens/FieldExtra';
 import { Home } from './screens/Home';
 import { Profile } from './screens/Profile';
 import { ConfirmReceipt, Fundraiser, FundraiserStatus, NewRequest, Requests, Track } from './screens/Seeker';
@@ -221,9 +231,31 @@ export function AppRoot() {
       case 'fundstatus':
         return <FundraiserStatus onBack={pop} />;
       case 'queue':
-        return <Queue />;
+        return <Queue onOpen={(id) => push({ name: 'case', id })} />;
       case 'stock':
-        return <Stock />;
+        return <Stock onOpenBatches={() => push({ name: 'batches' })} onOpenIntake={() => push({ name: 'intake' })} />;
+      case 'case':
+        return (
+          <CaseDetails
+            id={current.id}
+            onBack={pop}
+            onStartVisit={() => push({ name: 'visit', id: current.id })}
+          />
+        );
+      case 'visit':
+        return <VisitReport id={current.id} onBack={pop} onDone={() => setStack([{ name: 'queue' }])} />;
+      case 'batches':
+        return <Batches onBack={pop} onQc={(id) => push({ name: 'qc', id })} />;
+      case 'intake':
+        return <PledgeIntake onBack={pop} />;
+      case 'qc':
+        return <QualityCheck id={current.id} onBack={pop} onDone={() => setStack([{ name: 'batches' }])} />;
+      case 'drives':
+        return <DispatchDrives onBack={pop} onOpen={(id) => push({ name: 'manifest', id })} />;
+      case 'manifest':
+        return <Manifest id={current.id} onBack={pop} onSign={() => push({ name: 'drivesign', id: current.id })} />;
+      case 'drivesign':
+        return <DriveSign onBack={pop} onDone={() => setStack([{ name: 'drives' }])} />;
       case 'approvals':
         return <Approvals />;
       case 'finance':

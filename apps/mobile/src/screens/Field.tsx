@@ -4,7 +4,7 @@ import { Badge, Body, Button, Card, Field, Progress, Screen, SectionHeader, TopB
 import { formatINR, queue, stock } from '../data';
 import { C, R, S, font, shadow } from '../theme';
 
-export function Queue() {
+export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [done, setDone] = useState<string[]>([]);
@@ -33,7 +33,7 @@ export function Queue() {
         {queue.map((item) => {
           const completed = done.includes(item.id);
           return (
-            <Card key={item.id} style={{ gap: S.sm }}>
+            <Card key={item.id} style={{ gap: S.sm }} onPress={() => onOpen?.(item.id)}>
               <View style={st.rowBetween}>
                 <Badge
                   label={completed ? 'Completed' : item.priority}
@@ -115,7 +115,13 @@ export function Queue() {
   );
 }
 
-export function Stock() {
+export function Stock({
+  onOpenBatches,
+  onOpenIntake,
+}: {
+  onOpenBatches?: () => void;
+  onOpenIntake?: () => void;
+}) {
   const [requested, setRequested] = useState<string[]>([]);
   return (
     <Screen>
@@ -126,6 +132,11 @@ export function Stock() {
           <Text style={st.stockValue}>{formatINR(284500)}</Text>
           <Text style={font.small}>Updated today at 9:10 am</Text>
         </Card>
+
+        <View style={{ flexDirection: 'row', gap: S.sm }}>
+          <Button label="Batch ledger" icon="▦" variant="ghost" onPress={onOpenBatches} style={{ flex: 1, minHeight: 44 }} />
+          <Button label="Pledge intake" icon="📦" variant="ghost" onPress={onOpenIntake} style={{ flex: 1, minHeight: 44 }} />
+        </View>
 
         <SectionHeader title="Stock levels" />
         {stock.map((item) => {

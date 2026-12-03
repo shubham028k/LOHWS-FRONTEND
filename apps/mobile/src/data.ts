@@ -379,6 +379,55 @@ export const bankAccount = {
   note: 'Add "Winter kit" in the transfer note so we can tag your donation.',
 };
 
+export type Batch = {
+  id: string;
+  item: string;
+  qty: number;
+  unit: string;
+  expiry: string;
+  warehouse: string;
+  status: 'Healthy' | 'Expiring' | 'Low';
+};
+export const batches: Batch[] = [
+  { id: 'BATCH-2401', item: 'Blankets', qty: 620, unit: 'pcs', expiry: '—', warehouse: 'Adhartal main', status: 'Healthy' },
+  { id: 'BATCH-2402', item: 'Blankets', qty: 630, unit: 'pcs', expiry: '—', warehouse: 'Adhartal main', status: 'Healthy' },
+  { id: 'BATCH-2388', item: 'Grocery kits', qty: 58, unit: 'kits', expiry: 'Mar 2027', warehouse: 'Garha annex', status: 'Low' },
+  { id: 'BATCH-2375', item: 'Medicines', qty: 120, unit: 'strips', expiry: 'Jan 2027', warehouse: 'Garha annex', status: 'Expiring' },
+  { id: 'BATCH-2390', item: 'School kits', qty: 320, unit: 'kits', expiry: '—', warehouse: 'Ranjhi store', status: 'Healthy' },
+];
+
+export type GoodsPledge = {
+  id: string;
+  donor: string;
+  item: string;
+  qty: number;
+  pickup: string;
+  time: string;
+  status: 'New' | 'Scheduled' | 'Received';
+};
+export const pledgesIncoming: GoodsPledge[] = [
+  { id: 'PLG-0457', donor: 'Rahul Sharma', item: 'Blankets', qty: 25, pickup: 'Vijay Nagar, Jabalpur', time: 'Today, 4:00 pm', status: 'New' },
+  { id: 'PLG-0456', donor: 'Meera Jain', item: 'School kits', qty: 40, pickup: 'Napier Town', time: 'Tomorrow, 11:00 am', status: 'Scheduled' },
+  { id: 'PLG-0455', donor: 'Aditya Verma', item: 'Ration kits', qty: 15, pickup: 'Garha', time: 'Yesterday', status: 'Received' },
+];
+
+export type Drive = {
+  id: string;
+  title: string;
+  date: string;
+  place: string;
+  items: string;
+  families: number;
+  status: 'Planned' | 'Packing' | 'Completed';
+  team: string;
+};
+export const drives: Drive[] = [
+  { id: 'DRV-2026-014', title: 'Adhartal winter kits', date: 'Sun, 14 Dec', place: 'Adhartal community hall', items: '120 blankets + ration', families: 120, status: 'Packing', team: 'Priya, Imran, 6 volunteers' },
+  { id: 'DRV-2026-013', title: 'Garha health camp supplies', date: 'Sat, 20 Dec', place: 'Garha basti', items: 'Medicines + 80 hygiene kits', families: 80, status: 'Planned', team: 'Priya, 4 volunteers' },
+  { id: 'DRV-2026-012', title: 'Ranjhi school kits', date: 'Wed, 07 Jan', place: 'Ranjhi govt school', items: '250 school kits', families: 250, status: 'Planned', team: 'Imran, 10 volunteers' },
+  { id: 'DRV-2026-011', title: 'Katni food relief', date: '22 Nov', place: 'Katni flood relief camp', items: '90 ration kits', families: 90, status: 'Completed', team: 'Priya, Imran' },
+];
+
 export const volunteerPass = {
   name: 'Rahul Sharma',
   id: 'LOHWS-VOL-2026-0193',
