@@ -4,10 +4,19 @@ import { ActivityIndicator, BackHandler, Platform, StyleSheet } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
+// In development the mockup comes from the local Expo server. In a standalone
+// APK/IPA there is no dev server, so it loads the deployed website instead.
+const MOCKUP_VERSION = '63';
+const PRODUCTION_MOCKUP_URL =
+  (Constants.expoConfig?.extra as { mockupUrl?: string } | undefined)?.mockupUrl ??
+  'https://lohws-frontend.onrender.com/';
+
 function getMockupUrl() {
   const host = Constants.expoConfig?.hostUri;
-  const base = host ? `http://${host}/mockup/index.html` : 'http://localhost:8081/mockup/index.html';
-  return `${base}?v=62`;
+  if (host) {
+    return `http://${host}/mockup/index.html?v=${MOCKUP_VERSION}`;
+  }
+  return PRODUCTION_MOCKUP_URL;
 }
 
 // The mockup owns its own screen stack. Sending Android's back press into its
