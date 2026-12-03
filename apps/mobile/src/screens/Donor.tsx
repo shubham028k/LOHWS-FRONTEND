@@ -272,7 +272,15 @@ export function Donate({
   );
 }
 
-export function History() {
+export function History({
+  onOpen,
+  onPledge,
+  onBankPay,
+}: {
+  onOpen?: (id: string) => void;
+  onPledge?: () => void;
+  onBankPay?: () => void;
+}) {
   const total = donations.reduce((sum, item) => sum + item.amount, 0);
   return (
     <Screen>
@@ -281,12 +289,17 @@ export function History() {
         <Card style={{ gap: 4 }}>
           <Text style={st.receiptLabel}>Total given</Text>
           <Text style={st.historyTotal}>{formatINR(total)}</Text>
-          <Text style={st.proofText}>All donations are eligible for 80G receipts.</Text>
+          <Text style={st.proofText}>All donations are eligible for 80G receipts. Tap a donation to open its receipt.</Text>
         </Card>
+
+        <View style={{ flexDirection: 'row', gap: S.sm }}>
+          <Button label="Pledge goods" icon="📦" variant="ghost" onPress={onPledge} style={{ flex: 1, minHeight: 44 }} />
+          <Button label="Bank / UPI" icon="🏦" variant="ghost" onPress={onBankPay} style={{ flex: 1, minHeight: 44 }} />
+        </View>
 
         <SectionHeader title="Donation history" />
         {donations.map((item) => (
-          <Card key={item.id} style={{ gap: S.sm }}>
+          <Card key={item.id} onPress={() => onOpen?.(item.id)} style={{ gap: S.sm }}>
             <View style={st.summaryRow}>
               <View style={{ flex: 1 }}>
                 <Text style={st.historyTitle}>{item.campaign}</Text>

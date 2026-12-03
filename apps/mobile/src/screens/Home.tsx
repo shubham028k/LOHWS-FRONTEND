@@ -69,7 +69,7 @@ function DonorHome({ name, language, onNavigate }: { name: string; language: Lan
           ))}
         </ScrollView>
 
-        <SectionHeader title="Impact updates" action="View all" onAction={() => onNavigate({ name: 'campaigns' })} />
+        <SectionHeader title="Impact updates" action="View all" onAction={() => onNavigate({ name: 'impact' })} />
         <Card style={{ paddingVertical: S.xs }}>
           {impactUpdates.map((update) => (
             <View key={update.title} style={st.updateRow}>
@@ -86,6 +86,18 @@ function DonorHome({ name, language, onNavigate }: { name: string; language: Lan
             </View>
           ))}
         </Card>
+
+        <SectionHeader title="Explore LOHWS" />
+        <View style={st.actionRow}>
+          <ActionTile icon="🛡️" label="Trust" onPress={() => onNavigate({ name: 'trust' })} />
+          <ActionTile icon="📅" label="Events" onPress={() => onNavigate({ name: 'events' })} />
+          <ActionTile icon="📞" label="Contact" onPress={() => onNavigate({ name: 'contact' })} />
+        </View>
+        <View style={st.actionRow}>
+          <ActionTile icon="📊" label="Transparency" onPress={() => onNavigate({ name: 'transparency' })} />
+          <ActionTile icon="🖼️" label="Gallery" onPress={() => onNavigate({ name: 'gallery' })} />
+          <ActionTile icon="🤝" label="Donate to" onPress={() => onNavigate({ name: 'recipients' })} />
+        </View>
       </Body>
     </Screen>
   );

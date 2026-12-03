@@ -1,6 +1,7 @@
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar, Badge, Body, Card, ListRow, Screen, SectionHeader, TopBar } from '../components';
 import { Lang, ROLES, Role } from '../data';
+import { AppScreen } from '../nav';
 import { C, R, S, font } from '../theme';
 
 export function Profile({
@@ -8,7 +9,7 @@ export function Profile({
   role,
   language,
   phone,
-  onToggleLanguage,
+  onNavigate,
   onOpenWeb,
   onSignOut,
 }: {
@@ -16,7 +17,7 @@ export function Profile({
   role: Role;
   language: Lang;
   phone: string;
-  onToggleLanguage: () => void;
+  onNavigate: (screen: AppScreen) => void;
   onOpenWeb: () => void;
   onSignOut: () => void;
 }) {
@@ -43,16 +44,48 @@ export function Profile({
             emoji="🌐"
             title="Language"
             subtitle={language === 'en' ? 'English' : 'हिंदी'}
-            onPress={onToggleLanguage}
+            onPress={() => onNavigate({ name: 'langset' })}
             right={
               <View style={st.langToggle}>
                 <Text style={st.langToggleText}>{language === 'en' ? 'EN' : 'हि'}</Text>
               </View>
             }
           />
-          <ListRow emoji="🔔" title="Notifications" subtitle="Campaign updates and receipts" onPress={() => Alert.alert('Notifications', 'Notification settings will be available in the next update.')} />
-          <ListRow emoji="🔒" title="Privacy and security" subtitle="OTP, devices and data" onPress={() => Alert.alert('Privacy', 'Your data is stored securely. Full controls are coming soon.')} />
-          <ListRow emoji="💬" title="Help and support" subtitle="Talk to the LOHWS team" onPress={() => Alert.alert('Help', 'Email: support@lohws.org\nPhone: +91 90000 00000')} />
+          <ListRow
+            emoji="🔔"
+            title="Notifications"
+            subtitle="Campaign updates and receipts"
+            onPress={() => onNavigate({ name: 'notifications' })}
+          />
+          <ListRow
+            emoji="⚙️"
+            title="Settings"
+            subtitle="Language, alerts, privacy and support"
+            onPress={() => onNavigate({ name: 'settings' })}
+          />
+          <ListRow
+            emoji="🔒"
+            title="Privacy and security"
+            subtitle="OTP, devices and data"
+            onPress={() => onNavigate({ name: 'privacy' })}
+          />
+          <ListRow
+            emoji="💬"
+            title="Help and support"
+            subtitle="Talk to the LOHWS team"
+            onPress={() => onNavigate({ name: 'help' })}
+          />
+        </Card>
+
+        <SectionHeader title="Discover" />
+        <Card style={{ paddingVertical: S.xs }}>
+          <ListRow emoji="🛡️" title="Our certificates" subtitle="12A, 80G, FCRA and Darpan" onPress={() => onNavigate({ name: 'trust' })} />
+          <ListRow emoji="📅" title="Events" subtitle="Camps, drives and fundraisers" onPress={() => onNavigate({ name: 'events' })} />
+          <ListRow emoji="📊" title="Transparency" subtitle="Where every rupee goes" onPress={() => onNavigate({ name: 'transparency' })} />
+          <ListRow emoji="🖼️" title="Stories and gallery" subtitle="Real updates from the field" onPress={() => onNavigate({ name: 'gallery' })} />
+          <ListRow emoji="🙋" title="Volunteer" subtitle="Join the field team" onPress={() => onNavigate({ name: 'volunteer' })} />
+          <ListRow emoji="🎫" title="Volunteer pass" subtitle="Show at the venue" onPress={() => onNavigate({ name: 'pass' })} />
+          <ListRow emoji="📍" title="Contact us" subtitle="Phone, email and office" onPress={() => onNavigate({ name: 'contact' })} />
         </Card>
 
         <SectionHeader title="About" />
@@ -67,9 +100,9 @@ export function Profile({
             emoji="ℹ️"
             title="About LOHWS"
             subtitle="Light of Human Welfare Society"
-            onPress={() => Alert.alert('LOHWS', 'A transparent giving platform connecting donors, NGOs and families in need.')}
+            onPress={() => onNavigate({ name: 'about' })}
           />
-          <ListRow emoji="📄" title="Terms and privacy" subtitle="Version 1.0" onPress={() => Alert.alert('Terms', 'Demo terms. Final legal copy will be added before launch.')} />
+          <ListRow emoji="📄" title="Terms and privacy" subtitle="Version 1.0" onPress={() => onNavigate({ name: 'terms' })} />
         </Card>
 
         <Pressable onPress={onSignOut} style={({ pressed }) => [st.signOut, pressed && { opacity: 0.7 }]}>

@@ -7,10 +7,28 @@ import { AppScreen, ScreenName, TABS } from './nav';
 import { Approvals, Finance } from './screens/Admin';
 import { AuthFlow } from './screens/Auth';
 import { CampaignDetail, Campaigns, Donate, History } from './screens/Donor';
+import { BankPay, Impact, Pledge, Receipt, Recipients } from './screens/DonorExtra';
 import { Queue, Stock } from './screens/Field';
 import { Home } from './screens/Home';
 import { Profile } from './screens/Profile';
 import { NewRequest, Requests } from './screens/Seeker';
+import {
+  About,
+  Contact,
+  Events,
+  Gallery,
+  Help,
+  LangSettings,
+  NotifSettings,
+  Notifications,
+  Privacy,
+  Settings,
+  Terms,
+  Transparency,
+  Trust,
+  Volunteer,
+  VolunteerPass,
+} from './screens/Shared';
 import { WebPreview } from './screens/WebPreview';
 import { C } from './theme';
 
@@ -110,7 +128,74 @@ export function AppRoot() {
           />
         );
       case 'history':
-        return <History />;
+        return (
+          <History
+            onOpen={(id) => push({ name: 'receipt', id })}
+            onPledge={() => push({ name: 'pledge' })}
+            onBankPay={() => push({ name: 'bankpay' })}
+          />
+        );
+      case 'receipt':
+        return (
+          <Receipt
+            id={current.id}
+            onBack={pop}
+            onClose={() => setStack([{ name: 'history' }])}
+          />
+        );
+      case 'impact':
+        return <Impact onBack={pop} onOpenCampaign={(id) => push({ name: 'campaign', id })} />;
+      case 'recipients':
+        return <Recipients onBack={pop} onDonate={(id) => push({ name: 'donate', id })} />;
+      case 'pledge':
+        return <Pledge onBack={pop} onDone={() => setStack([{ name: 'history' }])} />;
+      case 'bankpay':
+        return <BankPay onBack={pop} onDone={() => setStack([{ name: 'history' }])} />;
+      case 'notifications':
+        return <Notifications onBack={pop} />;
+      case 'settings':
+        return (
+          <Settings
+            onBack={pop}
+            onNavigate={(screen) => {
+              if (screen.name === 'langset' || screen.name === 'notifset' || screen.name === 'privacy' || screen.name === 'help' || screen.name === 'contact' || screen.name === 'about' || screen.name === 'terms') {
+                push(screen);
+              }
+            }}
+          />
+        );
+      case 'langset':
+        return (
+          <LangSettings
+            onBack={pop}
+            language={language}
+            onChange={(next) => setLanguage(next)}
+          />
+        );
+      case 'notifset':
+        return <NotifSettings onBack={pop} />;
+      case 'privacy':
+        return <Privacy onBack={pop} />;
+      case 'help':
+        return <Help onBack={pop} />;
+      case 'trust':
+        return <Trust onBack={pop} />;
+      case 'events':
+        return <Events onBack={pop} />;
+      case 'contact':
+        return <Contact onBack={pop} />;
+      case 'transparency':
+        return <Transparency onBack={pop} />;
+      case 'about':
+        return <About onBack={pop} />;
+      case 'terms':
+        return <Terms onBack={pop} />;
+      case 'gallery':
+        return <Gallery onBack={pop} />;
+      case 'volunteer':
+        return <Volunteer onBack={pop} onDone={() => setStack([{ name: 'pass' }])} />;
+      case 'pass':
+        return <VolunteerPass onBack={pop} name={name} />;
       case 'requests':
         return <Requests onNew={() => push({ name: 'newRequest' })} />;
       case 'newRequest':
@@ -130,7 +215,7 @@ export function AppRoot() {
             role={role}
             language={language}
             phone={phone}
-            onToggleLanguage={() => setLanguage((prev) => (prev === 'en' ? 'hi' : 'en'))}
+            onNavigate={push}
             onOpenWeb={() => push({ name: 'web' })}
             onSignOut={signOut}
           />

@@ -209,3 +209,182 @@ export const auditLog = [
 
 export const formatINR = (value: number) =>
   `₹${value.toLocaleString('en-IN')}`;
+
+export type Certificate = { title: string; issuer: string; year: string; id: string };
+export const certificates: Certificate[] = [
+  { title: '12A Registration', issuer: 'Income Tax Department', year: '2021', id: 'AAATL1234F' },
+  { title: '80G Tax Exemption', issuer: 'Income Tax Department', year: '2021', id: '80G/2021/0457' },
+  { title: 'FCRA Registration', issuer: 'Ministry of Home Affairs', year: '2022', id: 'FCRA/2022/118' },
+  { title: 'NITI Aayog Darpan', issuer: 'NITI Aayog', year: '2020', id: 'MP/2020/0098321' },
+  { title: 'CSR-1 Filing', issuer: 'MCA', year: '2023', id: 'CSR00019832' },
+  { title: 'Audited Accounts FY 24-25', issuer: 'Sharma & Associates', year: '2025', id: 'AUD/25/067' },
+];
+
+export type NgoEvent = {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  place: string;
+  type: 'Distribution' | 'Camp' | 'Fundraiser' | 'Volunteer';
+  summary: string;
+  emoji: string;
+  seats: number;
+};
+export const events: NgoEvent[] = [
+  {
+    id: 'e1',
+    title: 'Winter kit distribution drive',
+    date: 'Sun, 14 Dec 2026',
+    time: '10:00 am – 2:00 pm',
+    place: 'Adhartal community hall, Jabalpur',
+    type: 'Distribution',
+    summary: 'Help hand over blankets and warm clothes to 120 families. Volunteers needed for packing and crowd support.',
+    emoji: '🧣',
+    seats: 18,
+  },
+  {
+    id: 'e2',
+    title: 'Free health check-up camp',
+    date: 'Sat, 20 Dec 2026',
+    time: '9:00 am – 4:00 pm',
+    place: 'Garha basti, Jabalpur',
+    type: 'Camp',
+    summary: 'Doctors and volunteers run a free check-up, medicines and referral desk for 300 residents.',
+    emoji: '🩺',
+    seats: 9,
+  },
+  {
+    id: 'e3',
+    title: 'Ranjhi school kit handover',
+    date: 'Wed, 07 Jan 2027',
+    time: '11:00 am – 1:00 pm',
+    place: 'Ranjhi government school',
+    type: 'Distribution',
+    summary: 'Give school bags, notebooks and uniforms to 250 children on their first day back.',
+    emoji: '🎒',
+    seats: 24,
+  },
+  {
+    id: 'e4',
+    title: 'Community kitchen fundraiser',
+    date: 'Fri, 23 Jan 2027',
+    time: '6:00 pm onwards',
+    place: 'Napier Town community centre',
+    type: 'Fundraiser',
+    summary: 'An evening of local food and music to fund a month of community meals.',
+    emoji: '🍲',
+    seats: 60,
+  },
+];
+
+export type Story = { id: string; title: string; excerpt: string; emoji: string; read: string };
+export const stories: Story[] = [
+  {
+    id: 's1',
+    title: 'Sunita got her ration kit in 3 days',
+    excerpt: 'A single mother of three in Adhartal requested help on a Monday. By Thursday a verified NGO team had visited, verified and delivered a month of groceries.',
+    emoji: '🍚',
+    read: '3 min read',
+  },
+  {
+    id: 's2',
+    title: '80 children started school on time',
+    excerpt: 'Ranjhi Youth Collective packed 80 school kits with bags, notebooks and uniforms so no child missed the first week of class.',
+    emoji: '🎒',
+    read: '2 min read',
+  },
+  {
+    id: 's3',
+    title: 'Clean water changed a whole basti',
+    excerpt: 'A community filter installed in Garha now gives 120 households safe drinking water, cutting waterborne illness among children.',
+    emoji: '💧',
+    read: '4 min read',
+  },
+  {
+    id: 's4',
+    title: 'Volunteers packed 1,250 blankets in one day',
+    excerpt: 'Forty volunteers from three NGOs came together to sort, pack and label winter kits before the cold wave hit Jabalpur.',
+    emoji: '🧣',
+    read: '2 min read',
+  },
+];
+
+export type NotificationItem = {
+  id: string;
+  title: string;
+  body: string;
+  time: string;
+  unread: boolean;
+  emoji: string;
+};
+export const notifications: NotificationItem[] = [
+  {
+    id: 'n1',
+    title: 'Your donation reached the field',
+    body: '312 winter kits were distributed in Adhartal. Photos and signatures are attached.',
+    time: '2 hours ago',
+    unread: true,
+    emoji: '🧣',
+  },
+  {
+    id: 'n2',
+    title: 'New impact update',
+    body: 'Narmada Seva Samiti added 6 photos to "Winter kits for 400 families".',
+    time: 'Yesterday',
+    unread: true,
+    emoji: '📸',
+  },
+  {
+    id: 'n3',
+    title: 'Your 80G receipt is ready',
+    body: 'Receipt for your ₹1,000 donation is available in My giving.',
+    time: '2 days ago',
+    unread: false,
+    emoji: '🧾',
+  },
+  {
+    id: 'n4',
+    title: 'Event near you',
+    body: 'A health check-up camp is happening in Garha on 20 Dec. Volunteers welcome.',
+    time: '4 days ago',
+    unread: false,
+    emoji: '📅',
+  },
+];
+
+export const transparency = {
+  raised: 1240000,
+  spent: 986500,
+  adminShare: 6,
+  beneficiaries: 6200,
+  audits: 4,
+};
+
+export const expenses = [
+  { label: 'Ration and food kits', amount: 412000, share: 42 },
+  { label: 'Education and school kits', amount: 236000, share: 24 },
+  { label: 'Health camps and medicine', amount: 164500, share: 17 },
+  { label: 'Shelter and winter kits', amount: 118000, share: 12 },
+  { label: 'Admin and operations', amount: 56000, share: 5 },
+];
+
+export const bankAccount = {
+  accountName: 'Light of Human Welfare Society',
+  bank: 'State Bank of India',
+  branch: 'Napier Town, Jabalpur',
+  accountNo: '3021 4478 9910',
+  ifsc: 'SBIN0004567',
+  upi: 'lohws@sbi',
+  note: 'Add "Winter kit" in the transfer note so we can tag your donation.',
+};
+
+export const volunteerPass = {
+  name: 'Rahul Sharma',
+  id: 'LOHWS-VOL-2026-0193',
+  role: 'Distribution volunteer',
+  zone: 'Adhartal, Jabalpur',
+  validTill: '31 Mar 2027',
+  bloodGroup: 'B+',
+  emergency: '+91 98765 43210',
+};
