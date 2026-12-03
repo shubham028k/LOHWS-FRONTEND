@@ -120,6 +120,7 @@ export function Profile({
           <ListRow emoji="📅" title="Events" subtitle="Camps, drives and fundraisers" onPress={() => onNavigate({ name: 'events' })} />
           <ListRow emoji="📊" title="Transparency" subtitle="Where every rupee goes" onPress={() => onNavigate({ name: 'transparency' })} />
           <ListRow emoji="🖼️" title="Stories and gallery" subtitle="Real updates from the field" onPress={() => onNavigate({ name: 'gallery' })} />
+          <ListRow emoji="🌐" title="Public campaign page" subtitle="What donors see when you share" onPress={() => onNavigate({ name: 'webcampaign' })} />
           <ListRow emoji="🙋" title="Volunteer" subtitle="Join the field team" onPress={() => onNavigate({ name: 'volunteer' })} />
           <ListRow emoji="🎫" title="Volunteer pass" subtitle="Show at the venue" onPress={() => onNavigate({ name: 'pass' })} />
           <ListRow emoji="📍" title="Contact us" subtitle="Phone, email and office" onPress={() => onNavigate({ name: 'contact' })} />

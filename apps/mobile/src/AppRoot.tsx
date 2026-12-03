@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BackHandler, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomBar } from './components';
-import { Lang, Role, campaigns } from './data';
+import { Lang, Role, approvals, campaigns } from './data';
 import { AppScreen, ScreenName, TABS } from './nav';
 import { Approvals, Finance } from './screens/Admin';
 import {
@@ -329,7 +329,15 @@ export function AppRoot() {
       case 'drivesign':
         return <DriveSign onBack={pop} onDone={() => setStack([{ name: 'drives' }])} />;
       case 'approvals':
-        return <Approvals onReview={(id) => push({ name: 'review', id })} reviewed={reviewed} />;
+        return (
+          <Approvals
+            onReview={(id) => {
+              const item = approvals.find((a) => a.id === id);
+              push({ name: item?.kind === 'Campaign' ? 'reviewfund' : 'review', id });
+            }}
+            reviewed={reviewed}
+          />
+        );
       case 'review':
         return (
           <ReviewApplication
