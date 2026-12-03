@@ -437,3 +437,48 @@ export const volunteerPass = {
   bloodGroup: 'B+',
   emergency: '+91 98765 43210',
 };
+
+export type PartnerNgo = {
+  name: string;
+  area: string;
+  campaigns: number;
+  raised: number;
+  status: 'Active' | 'Under review' | 'Paused';
+};
+export const partnerNgos: PartnerNgo[] = [
+  { name: 'Narmada Seva Samiti', area: 'Adhartal', campaigns: 4, raised: 412000, status: 'Active' },
+  { name: 'Garha Jan Sahyog', area: 'Garha', campaigns: 3, raised: 238000, status: 'Active' },
+  { name: 'Ranjhi Youth Collective', area: 'Ranjhi', campaigns: 5, raised: 356000, status: 'Active' },
+  { name: 'Katni Relief Trust', area: 'Katni', campaigns: 1, raised: 84000, status: 'Under review' },
+];
+
+export type TeamMember = {
+  name: string;
+  role: 'Super admin' | 'Finance' | 'Field lead' | 'Verifier';
+  zone: string;
+  phone: string;
+  lastActive: string;
+};
+export const teamMembers: TeamMember[] = [
+  { name: 'Arjun Mehta', role: 'Super admin', zone: 'All zones', phone: '+91 98765 43210', lastActive: 'Online now' },
+  { name: 'Priya Tiwari', role: 'Field lead', zone: 'Adhartal', phone: '+91 90000 11223', lastActive: '12 min ago' },
+  { name: 'Imran Khan', role: 'Verifier', zone: 'Garha', phone: '+91 90000 44556', lastActive: '1 hour ago' },
+  { name: 'Neha Agrawal', role: 'Finance', zone: 'All zones', phone: '+91 90000 77889', lastActive: 'Yesterday' },
+];
+
+export type DonorRow = { name: string; total: number; count: number; last: string; tier: 'Gold' | 'Regular' | 'New' };
+export const donorRows: DonorRow[] = [
+  { name: 'Rahul Sharma', total: 4750, count: 4, last: '29 Nov 2026', tier: 'Regular' },
+  { name: 'Meera Jain', total: 12500, count: 9, last: '27 Nov 2026', tier: 'Gold' },
+  { name: 'Aditya Verma', total: 2000, count: 2, last: '21 Nov 2026', tier: 'New' },
+  { name: 'Sneha Gupta', total: 7800, count: 6, last: '18 Nov 2026', tier: 'Regular' },
+  { name: 'Vikram Singh', total: 25000, count: 14, last: '12 Nov 2026', tier: 'Gold' },
+];
+
+export const teamContact = {
+  name: 'Priya Tiwari',
+  role: 'Field team lead',
+  phone: '+91 90000 11223',
+  email: 'team@lohws.org',
+  hours: 'Mon–Sat, 10 am – 7 pm',
+};

@@ -5,6 +5,19 @@ import { BottomBar } from './components';
 import { Lang, Role } from './data';
 import { AppScreen, ScreenName, TABS } from './nav';
 import { Approvals, Finance } from './screens/Admin';
+import {
+  AuditLog,
+  CampaignControl,
+  DonorHistory,
+  DonorProfile,
+  NgoVetting,
+  PartnerNgos,
+  Payout,
+  ReviewApplication,
+  ReviewFund,
+  TeamContactSettings,
+  TeamRoles,
+} from './screens/AdminExtra';
 import { AuthFlow } from './screens/Auth';
 import { CampaignDetail, Campaigns, Donate, History } from './screens/Donor';
 import { BankPay, Impact, Pledge, Receipt, Recipients } from './screens/DonorExtra';
@@ -57,6 +70,7 @@ export function AppRoot() {
   const [language, setLanguage] = useState<Lang>('en');
   const [phone, setPhone] = useState('');
   const [stack, setStack] = useState<AppScreen[]>([{ name: 'home' }]);
+  const [reviewed, setReviewed] = useState<Record<string, 'approved' | 'rejected'>>({});
 
   const current = stack[stack.length - 1] ?? { name: 'home' as ScreenName };
   const name = NAMES[role];
@@ -257,9 +271,45 @@ export function AppRoot() {
       case 'drivesign':
         return <DriveSign onBack={pop} onDone={() => setStack([{ name: 'drives' }])} />;
       case 'approvals':
-        return <Approvals />;
+        return <Approvals onReview={(id) => push({ name: 'review', id })} reviewed={reviewed} />;
+      case 'review':
+        return (
+          <ReviewApplication
+            id={current.id}
+            onBack={pop}
+            onDone={() => {
+              if (current.id) setReviewed((prev) => ({ ...prev, [current.id!]: 'approved' }));
+              setStack([{ name: 'approvals' }]);
+            }}
+          />
+        );
+      case 'reviewfund':
+        return <ReviewFund id={current.id} onBack={pop} onDone={() => setStack([{ name: 'live' }])} />;
+      case 'live':
+        return <CampaignControl onBack={pop} />;
+      case 'payout':
+        return <Payout onBack={pop} onDone={() => setStack([{ name: 'finance' }])} />;
+      case 'ngos':
+        return <PartnerNgos onBack={pop} onOpen={(name) => push({ name: 'ngo', id: name })} />;
+      case 'ngo':
+        return <NgoVetting name={current.id} onBack={pop} onDone={() => setStack([{ name: 'ngos' }])} />;
+      case 'audit':
+        return <AuditLog onBack={pop} />;
+      case 'team':
+        return <TeamRoles onBack={pop} />;
+      case 'donorlist':
+        return <DonorHistory onBack={pop} onOpen={(name) => push({ name: 'donor', id: name })} />;
+      case 'donor':
+        return <DonorProfile name={current.id} onBack={pop} />;
+      case 'contactset':
+        return <TeamContactSettings onBack={pop} />;
       case 'finance':
-        return <Finance />;
+        return (
+          <Finance
+            onPayout={() => push({ name: 'payout' })}
+            onAudit={() => push({ name: 'audit' })}
+          />
+        );
       case 'profile':
         return (
           <Profile

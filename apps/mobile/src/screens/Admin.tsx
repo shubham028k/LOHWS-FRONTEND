@@ -4,10 +4,17 @@ import { Badge, Body, Button, Card, Screen, SectionHeader, TopBar } from '../com
 import { Approval, approvals, auditLog, formatINR, txns } from '../data';
 import { C, R, S, font, shadow } from '../theme';
 
-export function Approvals() {
+export function Approvals({
+  onReview,
+  reviewed = {},
+}: {
+  onReview?: (id: string) => void;
+  reviewed?: Record<string, 'approved' | 'rejected'>;
+}) {
   const [filter, setFilter] = useState('All');
-  const [status, setStatus] = useState<Record<string, 'approved' | 'rejected'>>({});
+  const [local, setLocal] = useState<Record<string, 'approved' | 'rejected'>>({});
   const [open, setOpen] = useState<Approval | null>(null);
+  const status = { ...local, ...reviewed };
   const filters = ['All', 'NGO registration', 'Campaign', 'Fund release'];
   const list = approvals.filter((item) => filter === 'All' || item.kind === filter);
 
@@ -47,7 +54,9 @@ export function Approvals() {
                     {state === 'approved' ? 'Approved' : 'Rejected'}
                   </Text>
                 ) : (
-                  <Button label="Review" onPress={() => setOpen(item)} style={{ minHeight: 38, paddingHorizontal: S.lg }} />
+                  <Pressable onPress={() => (onReview ? onReview(item.id) : setOpen(item))} hitSlop={6}>
+                    <Text style={st.reviewLink}>Review ›</Text>
+                  </Pressable>
                 )}
               </View>
             </Card>
@@ -96,7 +105,7 @@ export function Approvals() {
                 label="Reject"
                 variant="danger"
                 onPress={() => {
-                  if (open) setStatus((prev) => ({ ...prev, [open.id]: 'rejected' }));
+                  if (open) setLocal((prev) => ({ ...prev, [open.id]: 'rejected' }));
                   setOpen(null);
                 }}
                 style={{ flex: 1 }}
@@ -105,7 +114,7 @@ export function Approvals() {
                 label="Approve"
                 icon="✓"
                 onPress={() => {
-                  if (open) setStatus((prev) => ({ ...prev, [open.id]: 'approved' }));
+                  if (open) setLocal((prev) => ({ ...prev, [open.id]: 'approved' }));
                   setOpen(null);
                 }}
                 style={{ flex: 1.5 }}
@@ -118,7 +127,7 @@ export function Approvals() {
   );
 }
 
-export function Finance() {
+export function Finance({ onPayout, onAudit }: { onPayout?: () => void; onAudit?: () => void }) {
   const inflow = txns.filter((item) => item.type === 'in').reduce((sum, item) => sum + item.amount, 0);
   const outflow = txns.filter((item) => item.type === 'out').reduce((sum, item) => sum + item.amount, 0);
   return (
@@ -141,6 +150,11 @@ export function Finance() {
           <Text style={st.balance}>{formatINR(inflow - outflow)}</Text>
           <Text style={[font.small, { color: '#CBD6EF' }]}>Across 3 verified campaigns</Text>
         </Card>
+
+        <View style={{ flexDirection: 'row', gap: S.sm }}>
+          <Button label="Release funds" icon="→" onPress={onPayout} style={{ flex: 1, minHeight: 44 }} />
+          <Button label="Audit log" icon="📜" variant="ghost" onPress={onAudit} style={{ flex: 1, minHeight: 44 }} />
+        </View>
 
         <SectionHeader title="Recent transactions" />
         {txns.map((item) => (
@@ -185,6 +199,7 @@ const st = StyleSheet.create({
   amount: { fontSize: 15, fontWeight: '800', color: C.primary },
   meta: { ...font.small, fontSize: 11 },
   reviewed: { fontSize: 12, fontWeight: '800' },
+  reviewLink: { fontSize: 12, fontWeight: '700', color: C.primary },
   auditRow: { flexDirection: 'row', gap: S.md, paddingVertical: S.sm, alignItems: 'flex-start' },
   auditDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent, marginTop: 6 },
   auditTitle: { fontSize: 13, fontWeight: '700', color: C.ink },

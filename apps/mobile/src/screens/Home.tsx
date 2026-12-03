@@ -264,7 +264,7 @@ function AdminHome({ name, onNavigate }: { name: string; onNavigate: Props['onNa
                   {item.kind} • {item.submitted}
                 </Text>
               </View>
-              <Pressable onPress={() => onNavigate({ name: 'approvals' })} style={({ pressed }) => [st.miniBtn, pressed && st.pressed]}>
+              <Pressable onPress={() => onNavigate({ name: 'review', id: item.id })} style={({ pressed }) => [st.miniBtn, pressed && st.pressed]}>
                 <Text style={st.miniBtnText}>Review</Text>
               </Pressable>
             </View>
@@ -275,10 +275,20 @@ function AdminHome({ name, onNavigate }: { name: string; onNavigate: Props['onNa
         <View style={st.actionRow}>
           <ActionTile icon="✅" label="Approvals" onPress={() => onNavigate({ name: 'approvals' })} />
           <ActionTile icon="💳" label="Finance" onPress={() => onNavigate({ name: 'finance' })} />
-          <ActionTile icon="🛡️" label="Audit" onPress={() => onNavigate({ name: 'finance' })} />
+          <ActionTile icon="🛡️" label="Audit" onPress={() => onNavigate({ name: 'audit' })} />
+        </View>
+        <View style={st.actionRow}>
+          <ActionTile icon="🏛️" label="NGOs" onPress={() => onNavigate({ name: 'ngos' })} />
+          <ActionTile icon="👥" label="Team" onPress={() => onNavigate({ name: 'team' })} />
+          <ActionTile icon="🧾" label="Donors" onPress={() => onNavigate({ name: 'donorlist' })} />
+        </View>
+        <View style={st.actionRow}>
+          <ActionTile icon="📣" label="Campaigns" onPress={() => onNavigate({ name: 'live' })} />
+          <ActionTile icon="💸" label="Payout" onPress={() => onNavigate({ name: 'payout' })} />
+          <ActionTile icon="📞" label="Contact" onPress={() => onNavigate({ name: 'contactset' })} />
         </View>
 
-        <SectionHeader title="Recent activity" />
+        <SectionHeader title="Recent activity" action="Audit log" onAction={() => onNavigate({ name: 'audit' })} />
         <Card style={{ paddingVertical: S.xs }}>
           {auditLog.map((item) => (
             <View key={item.time} style={st.auditRow}>
