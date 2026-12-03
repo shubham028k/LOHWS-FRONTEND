@@ -7,6 +7,7 @@
     "scheme": "lohws",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "icon": "./assets/icon.png",
     "plugins": ["expo-router"],
     "experiments": {
       "typedRoutes": true
@@ -18,8 +19,12 @@
     "android": {
       "package": "org.lohws.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E8F3FF"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A3263"
       }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     }
   }
 }
