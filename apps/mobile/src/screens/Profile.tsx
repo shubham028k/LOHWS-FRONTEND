@@ -10,6 +10,7 @@ export function Profile({
   language,
   phone,
   onNavigate,
+  onEdit,
   onOpenWeb,
   onSignOut,
 }: {
@@ -18,6 +19,7 @@ export function Profile({
   language: Lang;
   phone: string;
   onNavigate: (screen: AppScreen) => void;
+  onEdit: () => void;
   onOpenWeb: () => void;
   onSignOut: () => void;
 }) {
@@ -26,7 +28,7 @@ export function Profile({
     <Screen>
       <TopBar title="Profile" subtitle="Account and preferences" />
       <Body>
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }} onPress={onEdit}>
           <Avatar name={name} size={58} />
           <View style={{ flex: 1 }}>
             <Text style={st.name}>{name}</Text>
@@ -34,6 +36,7 @@ export function Profile({
             <View style={{ flexDirection: 'row', marginTop: 6 }}>
               <Badge label={roleInfo?.title ?? 'Member'} tone="navy" />
             </View>
+            <Text style={st.editHint}>Tap to edit profile</Text>
           </View>
           <Text style={{ fontSize: 22 }}>{roleInfo?.icon ?? '👤'}</Text>
         </Card>
@@ -50,6 +53,12 @@ export function Profile({
                 <Text style={st.langToggleText}>{language === 'en' ? 'EN' : 'हि'}</Text>
               </View>
             }
+          />
+          <ListRow
+            emoji="📍"
+            title="Location"
+            subtitle="Country and city"
+            onPress={() => onNavigate({ name: 'place' })}
           />
           <ListRow
             emoji="🔔"
@@ -79,6 +88,34 @@ export function Profile({
 
         <SectionHeader title="Discover" />
         <Card style={{ paddingVertical: S.xs }}>
+          {role === 'field' || role === 'admin' ? (
+            <>
+              <ListRow
+                emoji="🏛️"
+                title="NGO dashboard"
+                subtitle="Projects, volunteers and beneficiaries"
+                onPress={() => onNavigate({ name: 'ngodash' })}
+              />
+              <ListRow
+                emoji="📁"
+                title="Projects"
+                subtitle="Active and completed work"
+                onPress={() => onNavigate({ name: 'projects' })}
+              />
+              <ListRow
+                emoji="🙋"
+                title="Volunteers"
+                subtitle="Registered field volunteers"
+                onPress={() => onNavigate({ name: 'volunteers' })}
+              />
+              <ListRow
+                emoji="👨‍👩‍👧"
+                title="Beneficiaries"
+                subtitle="Verified households"
+                onPress={() => onNavigate({ name: 'beneficiaries' })}
+              />
+            </>
+          ) : null}
           <ListRow emoji="🛡️" title="Our certificates" subtitle="12A, 80G, FCRA and Darpan" onPress={() => onNavigate({ name: 'trust' })} />
           <ListRow emoji="📅" title="Events" subtitle="Camps, drives and fundraisers" onPress={() => onNavigate({ name: 'events' })} />
           <ListRow emoji="📊" title="Transparency" subtitle="Where every rupee goes" onPress={() => onNavigate({ name: 'transparency' })} />
@@ -117,6 +154,7 @@ export function Profile({
 const st = StyleSheet.create({
   name: { fontSize: 18, fontWeight: '800', color: C.ink },
   meta: { ...font.small, marginTop: 1 },
+  editHint: { ...font.small, fontSize: 10, marginTop: 4 },
   langToggle: {
     width: 42,
     height: 26,

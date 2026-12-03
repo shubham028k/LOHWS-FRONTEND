@@ -293,16 +293,28 @@ export function Pledge({ onBack, onDone }: { onBack: () => void; onDone: () => v
   );
 }
 
-export function BankPay({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
-  const [method, setMethod] = useState<'bank' | 'upi'>('bank');
+export function BankPay({
+  onBack,
+  onDone,
+  initial = 'bank',
+}: {
+  onBack: () => void;
+  onDone: () => void;
+  initial?: 'bank' | 'upi' | 'card';
+}) {
+  const [method, setMethod] = useState<'bank' | 'upi' | 'card'>(initial);
+  const [cardNo, setCardNo] = useState('4111 1111 1111 1111');
+  const [expiry, setExpiry] = useState('12/28');
+  const [cvv, setCvv] = useState('');
   return (
     <Screen>
-      <TopBar title="Bank transfer" subtitle="Direct to LOHWS account" onBack={onBack} />
+      <TopBar title={method === 'card' ? 'Card payment' : 'Bank transfer'} subtitle="Direct to LOHWS account" onBack={onBack} />
       <Body contentStyle={{ paddingBottom: 110 }}>
         <View style={st.segment}>
           {[
-            { key: 'bank' as const, label: 'Bank transfer' },
+            { key: 'bank' as const, label: 'Bank' },
             { key: 'upi' as const, label: 'UPI' },
+            { key: 'card' as const, label: 'Card' },
           ].map((tab) => {
             const on = method === tab.key;
             return (
@@ -317,25 +329,53 @@ export function BankPay({ onBack, onDone }: { onBack: () => void; onDone: () => 
           })}
         </View>
 
-        <Card style={{ gap: S.md }}>
-          {method === 'bank' ? (
-            <>
-              <BankRow label="Account name" value={bankAccount.accountName} />
-              <Divider />
-              <BankRow label="Bank" value={`${bankAccount.bank}, ${bankAccount.branch}`} />
-              <Divider />
-              <BankRow label="Account number" value={bankAccount.accountNo} />
-              <Divider />
-              <BankRow label="IFSC" value={bankAccount.ifsc} />
-            </>
-          ) : (
-            <>
-              <BankRow label="UPI ID" value={bankAccount.upi} />
-              <Divider />
-              <BankRow label="Name" value={bankAccount.accountName} />
-            </>
-          )}
-        </Card>
+        {method === 'card' ? (
+          <Card style={{ gap: S.md }}>
+            <Field
+              label="Card number"
+              keyboardType="number-pad"
+              value={cardNo}
+              onChangeText={(v) => setCardNo(v.replace(/[^\d ]/g, '').slice(0, 19))}
+            />
+            <View style={{ flexDirection: 'row', gap: S.sm }}>
+              <View style={{ flex: 1 }}>
+                <Field label="Expiry" placeholder="MM/YY" value={expiry} onChangeText={setExpiry} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field
+                  label="CVV"
+                  placeholder="123"
+                  keyboardType="number-pad"
+                  secureTextEntry
+                  maxLength={3}
+                  value={cvv}
+                  onChangeText={(v) => setCvv(v.replace(/\D/g, ''))}
+                />
+              </View>
+            </View>
+            <Text style={st.meta}>Demo only — no real card is charged. Use any 16 digits.</Text>
+          </Card>
+        ) : (
+          <Card style={{ gap: S.md }}>
+            {method === 'bank' ? (
+              <>
+                <BankRow label="Account name" value={bankAccount.accountName} />
+                <Divider />
+                <BankRow label="Bank" value={`${bankAccount.bank}, ${bankAccount.branch}`} />
+                <Divider />
+                <BankRow label="Account number" value={bankAccount.accountNo} />
+                <Divider />
+                <BankRow label="IFSC" value={bankAccount.ifsc} />
+              </>
+            ) : (
+              <>
+                <BankRow label="UPI ID" value={bankAccount.upi} />
+                <Divider />
+                <BankRow label="Name" value={bankAccount.accountName} />
+              </>
+            )}
+          </Card>
+        )}
 
         <Card style={{ backgroundColor: C.soft, borderColor: C.accent, gap: 4 }}>
           <Text style={st.title}>Important</Text>
@@ -352,8 +392,9 @@ export function BankPay({ onBack, onDone }: { onBack: () => void; onDone: () => 
       </Body>
       <View style={st.stickyBar}>
         <Button
-          label={method === 'bank' ? 'I have transferred' : 'I have paid via UPI'}
+          label={method === 'bank' ? 'I have transferred' : method === 'upi' ? 'I have paid via UPI' : 'Pay securely'}
           icon="✓"
+          disabled={method === 'card' && (cardNo.replace(/\D/g, '').length < 16 || cvv.length < 3)}
           onPress={onDone}
           style={{ flex: 1 }}
         />

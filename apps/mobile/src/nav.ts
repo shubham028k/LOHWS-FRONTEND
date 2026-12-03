@@ -11,6 +11,8 @@ export type ScreenName =
   | 'recipients'
   | 'pledge'
   | 'bankpay'
+  | 'upi'
+  | 'cardpay'
   | 'requests'
   | 'newRequest'
   | 'track'
@@ -56,6 +58,16 @@ export type ScreenName =
   | 'gallery'
   | 'volunteer'
   | 'pass'
+  | 'ngodash'
+  | 'ngoprofile'
+  | 'projects'
+  | 'project'
+  | 'volunteers'
+  | 'beneficiaries'
+  | 'editprofile'
+  | 'place'
+  | 'done'
+  | 'webcampaign'
   | 'web';
 
 export type AppScreen = { name: ScreenName; id?: string };

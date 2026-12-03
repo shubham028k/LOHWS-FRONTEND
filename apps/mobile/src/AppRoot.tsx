@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BackHandler, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomBar } from './components';
-import { Lang, Role } from './data';
+import { Lang, Role, campaigns } from './data';
 import { AppScreen, ScreenName, TABS } from './nav';
 import { Approvals, Finance } from './screens/Admin';
 import {
@@ -53,6 +53,15 @@ import {
   VolunteerPass,
 } from './screens/Shared';
 import { WebPreview } from './screens/WebPreview';
+import {
+  Beneficiaries,
+  NgoDashboard,
+  NgoProfileScreen,
+  ProjectDetail,
+  Projects,
+  Volunteers,
+} from './screens/Ngo';
+import { Done, EditProfile, Place, PublicCampaign } from './screens/SharedExtra';
 import { C } from './theme';
 
 type Stage = 'auth' | 'app';
@@ -71,9 +80,10 @@ export function AppRoot() {
   const [phone, setPhone] = useState('');
   const [stack, setStack] = useState<AppScreen[]>([{ name: 'home' }]);
   const [reviewed, setReviewed] = useState<Record<string, 'approved' | 'rejected'>>({});
+  const [names, setNames] = useState<Record<Role, string>>(NAMES);
 
   const current = stack[stack.length - 1] ?? { name: 'home' as ScreenName };
-  const name = NAMES[role];
+  const name = names[role];
 
   const push = (screen: AppScreen) => setStack((prev) => [...prev, screen]);
   const pop = () => setStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
@@ -175,6 +185,10 @@ export function AppRoot() {
         return <Pledge onBack={pop} onDone={() => setStack([{ name: 'history' }])} />;
       case 'bankpay':
         return <BankPay onBack={pop} onDone={() => setStack([{ name: 'history' }])} />;
+      case 'upi':
+        return <BankPay initial="upi" onBack={pop} onDone={() => setStack([{ name: 'history' }])} />;
+      case 'cardpay':
+        return <BankPay initial="card" onBack={pop} onDone={() => setStack([{ name: 'history' }])} />;
       case 'notifications':
         return <Notifications onBack={pop} />;
       case 'settings':
@@ -220,6 +234,50 @@ export function AppRoot() {
         return <Volunteer onBack={pop} onDone={() => setStack([{ name: 'pass' }])} />;
       case 'pass':
         return <VolunteerPass onBack={pop} name={name} />;
+      case 'ngodash':
+        return <NgoDashboard onBack={pop} onNavigate={push} />;
+      case 'ngoprofile':
+        return <NgoProfileScreen onBack={pop} />;
+      case 'projects':
+        return <Projects onBack={pop} onOpen={(id) => push({ name: 'project', id })} />;
+      case 'project':
+        return <ProjectDetail id={current.id} onBack={pop} />;
+      case 'volunteers':
+        return <Volunteers onBack={pop} />;
+      case 'beneficiaries':
+        return <Beneficiaries onBack={pop} />;
+      case 'editprofile':
+        return (
+          <EditProfile
+            name={name}
+            phone={phone}
+            onBack={pop}
+            onSave={(next) => {
+              setNames((prev) => ({ ...prev, [role]: next.name }));
+              setPhone(next.phone);
+              setStack([{ name: 'profile' }]);
+            }}
+          />
+        );
+      case 'place':
+        return <Place onBack={pop} onDone={() => pop()} />;
+      case 'done':
+        return (
+          <Done
+            title="All done"
+            text="Your action is complete. You can track everything from your home screen."
+            primaryLabel="Go home"
+            onPrimary={() => setStack([{ name: 'home' }])}
+          />
+        );
+      case 'webcampaign':
+        return (
+          <PublicCampaign
+            campaign={campaigns[0]!}
+            onBack={pop}
+            onDonate={() => push({ name: 'donate', id: campaigns[0]?.id })}
+          />
+        );
       case 'requests':
         return (
           <Requests
@@ -318,6 +376,7 @@ export function AppRoot() {
             language={language}
             phone={phone}
             onNavigate={push}
+            onEdit={() => push({ name: 'editprofile' })}
             onOpenWeb={() => push({ name: 'web' })}
             onSignOut={signOut}
           />

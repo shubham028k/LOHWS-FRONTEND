@@ -235,6 +235,11 @@ function FieldHome({ name, onNavigate }: { name: string; onNavigate: Props['onNa
           <ActionTile icon="📥" label="Pledges" onPress={() => onNavigate({ name: 'intake' })} />
           <ActionTile icon="✅" label="QC" onPress={() => onNavigate({ name: 'batches' })} />
         </View>
+        <View style={st.actionRow}>
+          <ActionTile icon="🏛️" label="NGO" onPress={() => onNavigate({ name: 'ngodash' })} />
+          <ActionTile icon="👨‍👩‍👧" label="People" onPress={() => onNavigate({ name: 'beneficiaries' })} />
+          <ActionTile icon="🙋" label="Volunteers" onPress={() => onNavigate({ name: 'volunteers' })} />
+        </View>
       </Body>
     </Screen>
   );

@@ -482,3 +482,60 @@ export const teamContact = {
   email: 'team@lohws.org',
   hours: 'Mon–Sat, 10 am – 7 pm',
 };
+
+export const ngoProfile = {
+  name: 'Narmada Seva Samiti',
+  area: 'Adhartal, Jabalpur',
+  since: '2019',
+  registration: 'MP/2019/0184721',
+  focus: 'Food, education and winter relief',
+  bank: 'State Bank of India • XXXX 4521',
+  lead: 'Priya Tiwari',
+  phone: '+91 90000 11223',
+};
+
+export type ProjectRow = {
+  id: string;
+  title: string;
+  status: 'Active' | 'Packing' | 'Completed';
+  families: number;
+  budget: number;
+  spent: number;
+  emoji: string;
+};
+export const projects: ProjectRow[] = [
+  { id: 'PRJ-014', title: 'Adhartal winter kits', status: 'Active', families: 120, budget: 240000, spent: 148000, emoji: '🧣' },
+  { id: 'PRJ-013', title: 'Garha health camp', status: 'Packing', families: 80, budget: 160000, spent: 92000, emoji: '🏥' },
+  { id: 'PRJ-012', title: 'Ranjhi school kits', status: 'Active', families: 250, budget: 375000, spent: 210000, emoji: '🎒' },
+  { id: 'PRJ-011', title: 'Katni food relief', status: 'Completed', families: 90, budget: 108000, spent: 108000, emoji: '🍚' },
+];
+
+export type VolunteerRow = {
+  name: string;
+  role: string;
+  zone: string;
+  shifts: number;
+  phone: string;
+  status: 'Active' | 'On leave' | 'New';
+};
+export const volunteerRows: VolunteerRow[] = [
+  { name: 'Rahul Sharma', role: 'Distribution volunteer', zone: 'Adhartal', shifts: 7, phone: '+91 98765 43210', status: 'Active' },
+  { name: 'Meera Jain', role: 'Packing volunteer', zone: 'Garha', shifts: 4, phone: '+91 91234 56780', status: 'Active' },
+  { name: 'Aditya Verma', role: 'Field volunteer', zone: 'Ranjhi', shifts: 2, phone: '+91 99887 76655', status: 'New' },
+  { name: 'Sneha Gupta', role: 'Medical volunteer', zone: 'Adhartal', shifts: 9, phone: '+91 90909 12121', status: 'On leave' },
+];
+
+export type BeneficiaryRow = {
+  name: string;
+  area: string;
+  household: number;
+  lastSupport: string;
+  status: 'Verified' | 'Revisit' | 'New';
+};
+export const beneficiaryRows: BeneficiaryRow[] = [
+  { name: 'Sunita Yadav', area: 'Adhartal', household: 5, lastSupport: 'Ration kit • 28 Nov', status: 'Verified' },
+  { name: 'Imran Khan', area: 'Garha', household: 4, lastSupport: 'School kits • 24 Nov', status: 'Verified' },
+  { name: 'Meena Patel', area: 'Ranjhi', household: 3, lastSupport: 'Warm clothes • 19 Nov', status: 'Revisit' },
+  { name: 'Ramesh Kumar', area: 'Katni', household: 6, lastSupport: 'Food relief • 22 Nov', status: 'Verified' },
+  { name: 'Lata Bai', area: 'Adhartal', household: 2, lastSupport: 'New request', status: 'New' },
+];
