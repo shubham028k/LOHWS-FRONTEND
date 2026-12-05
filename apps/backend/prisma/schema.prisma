@@ -1,0 +1,617 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                         String                      @id @default(uuid()) @db.Uuid
+  phone                      String                      @unique
+  status                     String                      @default("active")
+  createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  profile                    Profile?
+  roles                      UserRole[]
+  sessions                   Session[]
+  requests                   HelpRequest[]
+  fundraisers                Fundraiser[]
+  attachments                Attachment[]
+  reviews                    Review[]                    @relation("ReviewAdmin")
+  auditLogs                  AuditLog[]
+  notifications              Notification[]
+  ownedOrganisations         Organisation[]              @relation("OrganisationOwner")
+  verifiedOrganisations      Organisation[]              @relation("OrganisationVerifier")
+  assignedCases              CaseAssignment[]            @relation("AssignedWorker")
+  createdAssignments         CaseAssignment[]            @relation("AssignmentCreator")
+  fieldVisits                FieldVisit[]
+  donations                  Donation[]
+  goodsPledges               GoodsPledge[]               @relation("PledgeDonor")
+  inspectedReceipts          GoodsReceipt[]              @relation("ReceiptInspector")
+  inventoryMovements         InventoryMovement[]         @relation("MovementActor")
+  createdReservations        StockReservation[]          @relation("ReservationCreator")
+  createdDispatches          GoodsDispatch[]             @relation("DispatchActor")
+  complaints                 Complaint[]                 @relation("ComplaintReporter")
+  assignedComplaints         Complaint[]                 @relation("ComplaintAssignee")
+  appeals                    Appeal[]                    @relation("AppealApplicant")
+  conversationMessages       ConversationMessage[]       @relation("MessageSender")
+  sponsorships               Sponsorship[]               @relation("SponsorshipDonor")
+  notificationPreference     NotificationPreference?
+  emailVerificationChallenge EmailVerificationChallenge?
+  conversations              Conversation[]
+
+  @@map("users")
+}
+
+model UserRole {
+  userId String @map("user_id") @db.Uuid
+  role   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@index([role, userId])
+  @@map("user_roles")
+}
+
+model Profile {
+  userId          String    @id @map("user_id") @db.Uuid
+  name            String?
+  city            String?
+  area            String?
+  language        String    @default("en")
+  email           String?   @unique
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model EmailVerificationChallenge {
+  userId    String   @id @map("user_id") @db.Uuid
+  email     String   @unique
+  codeHash  String   @map("code_hash")
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("email_verification_challenges")
+}
+
+model OtpChallenge {
+  phone         String   @id
+  codeHash      String   @map("code_hash")
+  requestedRole String   @default("seeker") @map("requested_role")
+  attempts      Int      @default(0)
+  expiresAt     DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("otp_codes")
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model HelpRequest {
+  id            String             @id @default(uuid()) @db.Uuid
+  userId        String             @map("user_id") @db.Uuid
+  title         String
+  details       String
+  kind          String             @default("goods")
+  city          String?
+  area          String?
+  address       String?
+  landmark      String?
+  route         String?
+  data          Json               @default("{}")
+  status        String             @default("draft")
+  submittedAt   DateTime?          @map("submitted_at") @db.Timestamptz(3)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fundraiser    Fundraiser?
+  attachments   Attachment[]
+  reviews       Review[]
+  assignment    CaseAssignment?
+  visits        FieldVisit[]
+  goodsPledges  GoodsPledge[]
+  reservations  StockReservation[]
+  conversations Conversation[]
+  appeals       Appeal[]
+  complaints    Complaint[]
+
+  @@index([userId, status, createdAt])
+  @@map("help_requests")
+}
+
+model Fundraiser {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  requestId     String         @unique @map("request_id") @db.Uuid
+  title         String
+  story         String
+  targetAmount  BigInt         @map("target_amount")
+  status        String         @default("draft")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  request       HelpRequest    @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  reviews       Review[]
+  donations     Donation[]
+  sponsorships  Sponsorship[]
+  conversations Conversation[]
+  complaints    Complaint[]
+
+  @@index([userId, status])
+  @@map("fundraisers")
+}
+
+model Attachment {
+  id              String          @id @default(uuid()) @db.Uuid
+  ownerId         String          @map("owner_id") @db.Uuid
+  requestId       String?         @map("request_id") @db.Uuid
+  originalName    String          @map("original_name")
+  storageKey      String          @unique @map("storage_key")
+  uploadTokenHash String          @map("upload_token_hash")
+  uploadExpiresAt DateTime        @map("upload_expires_at") @db.Timestamptz(3)
+  mimeType        String          @map("mime_type")
+  size            Int
+  status          String          @default("pending")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  owner           User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  request         HelpRequest?    @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  evidenceFor     VisitEvidence[] @relation("EvidenceAttachment")
+  signatureFor    VisitEvidence[] @relation("SignatureAttachment")
+  dispatchProofs  GoodsDispatch[] @relation("DispatchProof")
+
+  @@index([ownerId])
+  @@map("attachments")
+}
+
+model Organisation {
+  id                 String              @id @default(uuid()) @db.Uuid
+  ownerId            String              @unique @map("owner_id") @db.Uuid
+  name               String
+  registrationNo     String              @unique @map("registration_no")
+  status             String              @default("pending")
+  rejectionReason    String?             @map("rejection_reason")
+  verifiedById       String?             @map("verified_by_id") @db.Uuid
+  verifiedAt         DateTime?           @map("verified_at") @db.Timestamptz(3)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  owner              User                @relation("OrganisationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  verifiedBy         User?               @relation("OrganisationVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  assignments        CaseAssignment[]
+  inventoryLocations InventoryLocation[]
+  goodsReceipts      GoodsReceipt[]
+  reservations       StockReservation[]
+  dispatches         GoodsDispatch[]
+  conversations      Conversation[]
+
+  @@index([ownerId, status])
+  @@map("organisations")
+}
+
+model CaseAssignment {
+  id             String        @id @default(uuid()) @db.Uuid
+  requestId      String        @unique @map("request_id") @db.Uuid
+  organisationId String?       @map("organisation_id") @db.Uuid
+  workerId       String?       @map("worker_id") @db.Uuid
+  assignedById   String        @map("assigned_by_id") @db.Uuid
+  status         String        @default("assigned")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  request        HelpRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  organisation   Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  worker         User?         @relation("AssignedWorker", fields: [workerId], references: [id], onDelete: SetNull)
+  assignedBy     User          @relation("AssignmentCreator", fields: [assignedById], references: [id])
+
+  @@index([workerId, status])
+  @@index([organisationId, status])
+  @@map("case_assignments")
+}
+
+model FieldVisit {
+  id        String          @id @default(uuid()) @db.Uuid
+  clientId  String          @unique @map("client_id")
+  requestId String          @map("request_id") @db.Uuid
+  workerId  String          @map("worker_id") @db.Uuid
+  report    String
+  visitedAt DateTime        @map("visited_at") @db.Timestamptz(3)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  request   HelpRequest     @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  worker    User            @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  evidence  VisitEvidence[]
+
+  @@index([workerId, visitedAt])
+  @@map("field_visits")
+}
+
+model VisitEvidence {
+  id                    String      @id @default(uuid()) @db.Uuid
+  visitId               String      @map("visit_id") @db.Uuid
+  attachmentId          String      @map("attachment_id") @db.Uuid
+  signatureAttachmentId String?     @map("signature_attachment_id") @db.Uuid
+  capturedAt            DateTime    @map("captured_at") @db.Timestamptz(3)
+  visit                 FieldVisit  @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  attachment            Attachment  @relation("EvidenceAttachment", fields: [attachmentId], references: [id], onDelete: Restrict)
+  signatureAttachment   Attachment? @relation("SignatureAttachment", fields: [signatureAttachmentId], references: [id], onDelete: Restrict)
+
+  @@map("visit_evidence")
+}
+
+model Donation {
+  id                      String                 @id @default(uuid()) @db.Uuid
+  donorId                 String                 @map("donor_id") @db.Uuid
+  fundraiserId            String                 @map("fundraiser_id") @db.Uuid
+  sponsorshipInstalmentId String?                @map("sponsorship_instalment_id") @db.Uuid
+  amountInPaise           BigInt                 @map("amount_in_paise")
+  currency                String                 @default("INR")
+  status                  String                 @default("creating")
+  idempotencyKey          String                 @unique @map("idempotency_key")
+  providerOrderId         String?                @unique @map("provider_order_id")
+  providerPaymentId       String?                @unique @map("provider_payment_id")
+  createdAt               DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  donor                   User                   @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  fundraiser              Fundraiser             @relation(fields: [fundraiserId], references: [id], onDelete: Restrict)
+  sponsorshipInstalment   SponsorshipInstalment? @relation(fields: [sponsorshipInstalmentId], references: [id], onDelete: Restrict)
+  ledgerEntries           LedgerEntry[]
+
+  @@index([fundraiserId, status])
+  @@map("donations")
+}
+
+model PaymentEvent {
+  providerEventId String    @id @map("provider_event_id")
+  eventType       String    @map("event_type")
+  payloadHash     String    @map("payload_hash")
+  receivedAt      DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt     DateTime? @map("processed_at") @db.Timestamptz(3)
+
+  @@map("payment_events")
+}
+
+model LedgerEntry {
+  id            String   @id @default(uuid()) @db.Uuid
+  donationId    String   @map("donation_id") @db.Uuid
+  entryType     String   @map("entry_type")
+  amountInPaise BigInt   @map("amount_in_paise")
+  currency      String   @default("INR")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  donation      Donation @relation(fields: [donationId], references: [id], onDelete: Restrict)
+
+  @@index([donationId, createdAt])
+  @@map("ledger_entries")
+}
+
+model GoodsPledge {
+  id              String        @id @default(uuid()) @db.Uuid
+  donorId         String        @map("donor_id") @db.Uuid
+  requestId       String        @map("request_id") @db.Uuid
+  itemName        String        @map("item_name")
+  category        String
+  quantity        Int
+  unit            String
+  condition       String
+  deliveryMode    String        @map("delivery_mode")
+  pickupLocation  String?       @map("pickup_location")
+  preferredAt     DateTime?     @map("preferred_at") @db.Timestamptz(3)
+  expiresAt       DateTime?     @map("expires_at") @db.Timestamptz(3)
+  scheduleDetails String?       @map("schedule_details")
+  status          String        @default("pending")
+  responseReason  String?       @map("response_reason")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  donor           User          @relation("PledgeDonor", fields: [donorId], references: [id], onDelete: Restrict)
+  request         HelpRequest   @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  receipt         GoodsReceipt?
+
+  @@index([donorId, createdAt])
+  @@index([requestId, status])
+  @@map("goods_pledges")
+}
+
+model InventoryLocation {
+  id             String         @id @default(uuid()) @db.Uuid
+  organisationId String         @map("organisation_id") @db.Uuid
+  name           String
+  city           String
+  address        String?
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  organisation   Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  batches        StockBatch[]
+  goodsReceipts  GoodsReceipt[]
+
+  @@unique([organisationId, name])
+  @@map("inventory_locations")
+}
+
+model GoodsReceipt {
+  id               String            @id @default(uuid()) @db.Uuid
+  pledgeId         String            @unique @map("pledge_id") @db.Uuid
+  organisationId   String            @map("organisation_id") @db.Uuid
+  locationId       String            @map("location_id") @db.Uuid
+  inspectorId      String            @map("inspector_id") @db.Uuid
+  acceptedQuantity Int               @map("accepted_quantity")
+  rejectedQuantity Int               @map("rejected_quantity")
+  rejectionReason  String?           @map("rejection_reason")
+  receivedAt       DateTime          @default(now()) @map("received_at") @db.Timestamptz(3)
+  pledge           GoodsPledge       @relation(fields: [pledgeId], references: [id], onDelete: Restrict)
+  organisation     Organisation      @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  location         InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  inspector        User              @relation("ReceiptInspector", fields: [inspectorId], references: [id], onDelete: Restrict)
+  batch            StockBatch?
+
+  @@map("goods_receipts")
+}
+
+model StockBatch {
+  id               String              @id @default(uuid()) @db.Uuid
+  locationId       String              @map("location_id") @db.Uuid
+  receiptId        String?             @unique @map("receipt_id") @db.Uuid
+  itemName         String              @map("item_name")
+  category         String
+  unit             String
+  condition        String
+  quantityOnHand   Int                 @map("quantity_on_hand")
+  quantityReserved Int                 @default(0) @map("quantity_reserved")
+  status           String              @default("available")
+  expiresAt        DateTime?           @map("expires_at") @db.Timestamptz(3)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  location         InventoryLocation   @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  receipt          GoodsReceipt?       @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  movements        InventoryMovement[]
+  reservations     StockReservation[]
+
+  @@index([locationId, category, expiresAt])
+  @@map("stock_batches")
+}
+
+model InventoryMovement {
+  id             String     @id @default(uuid()) @db.Uuid
+  batchId        String     @map("batch_id") @db.Uuid
+  actorId        String     @map("actor_id") @db.Uuid
+  movementType   String     @map("movement_type")
+  quantityChange Int        @map("quantity_change")
+  reason         String
+  referenceId    String?    @map("reference_id")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  batch          StockBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  actor          User       @relation("MovementActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([batchId, createdAt])
+  @@map("inventory_movements")
+}
+
+model StockReservation {
+  id             String         @id @default(uuid()) @db.Uuid
+  batchId        String         @map("batch_id") @db.Uuid
+  organisationId String         @map("organisation_id") @db.Uuid
+  requestId      String         @map("request_id") @db.Uuid
+  quantity       Int
+  status         String         @default("reserved")
+  reservedById   String         @map("reserved_by_id") @db.Uuid
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  batch          StockBatch     @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  organisation   Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  request        HelpRequest    @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  reservedBy     User           @relation("ReservationCreator", fields: [reservedById], references: [id], onDelete: Restrict)
+  dispatch       GoodsDispatch?
+
+  @@index([organisationId, status, createdAt])
+  @@map("stock_reservations")
+}
+
+model GoodsDispatch {
+  id                String           @id @default(uuid()) @db.Uuid
+  reservationId     String           @unique @map("reservation_id") @db.Uuid
+  organisationId    String           @map("organisation_id") @db.Uuid
+  dispatchedById    String           @map("dispatched_by_id") @db.Uuid
+  proofAttachmentId String?          @map("proof_attachment_id") @db.Uuid
+  status            String           @default("dispatched")
+  recipientName     String?          @map("recipient_name")
+  issueReport       String?          @map("issue_report")
+  dispatchedAt      DateTime         @default(now()) @map("dispatched_at") @db.Timestamptz(3)
+  acknowledgedAt    DateTime?        @map("acknowledged_at") @db.Timestamptz(3)
+  reservation       StockReservation @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  organisation      Organisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  dispatchedBy      User             @relation("DispatchActor", fields: [dispatchedById], references: [id], onDelete: Restrict)
+  proofAttachment   Attachment?      @relation("DispatchProof", fields: [proofAttachmentId], references: [id], onDelete: Restrict)
+
+  @@index([organisationId, status, dispatchedAt])
+  @@map("goods_dispatches")
+}
+
+model Sponsorship {
+  id            String                  @id @default(uuid()) @db.Uuid
+  donorId       String                  @map("donor_id") @db.Uuid
+  fundraiserId  String                  @map("fundraiser_id") @db.Uuid
+  amountInPaise BigInt                  @map("amount_in_paise")
+  interval      String
+  status        String                  @default("active")
+  startsAt      DateTime                @map("starts_at") @db.Timestamptz(3)
+  endsAt        DateTime?               @map("ends_at") @db.Timestamptz(3)
+  nextDueAt     DateTime                @map("next_due_at") @db.Timestamptz(3)
+  createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  donor         User                    @relation("SponsorshipDonor", fields: [donorId], references: [id], onDelete: Restrict)
+  fundraiser    Fundraiser              @relation(fields: [fundraiserId], references: [id], onDelete: Restrict)
+  instalments   SponsorshipInstalment[]
+
+  @@index([donorId, status, createdAt])
+  @@index([status, nextDueAt])
+  @@map("sponsorships")
+}
+
+model SponsorshipInstalment {
+  id            String      @id @default(uuid()) @db.Uuid
+  sponsorshipId String      @map("sponsorship_id") @db.Uuid
+  periodStart   DateTime    @map("period_start") @db.Timestamptz(3)
+  periodEnd     DateTime    @map("period_end") @db.Timestamptz(3)
+  amountInPaise BigInt      @map("amount_in_paise")
+  status        String      @default("due")
+  attemptCount  Int         @default(0) @map("attempt_count")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  sponsorship   Sponsorship @relation(fields: [sponsorshipId], references: [id], onDelete: Restrict)
+  donations     Donation[]
+
+  @@unique([sponsorshipId, periodStart])
+  @@index([status, periodEnd])
+  @@map("sponsorship_instalments")
+}
+
+model Conversation {
+  id             String                @id @default(uuid()) @db.Uuid
+  fundraiserId   String                @map("fundraiser_id") @db.Uuid
+  organisationId String                @map("organisation_id") @db.Uuid
+  donorId        String                @map("donor_id") @db.Uuid
+  status         String                @default("open")
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  fundraiser     Fundraiser            @relation(fields: [fundraiserId], references: [id], onDelete: Restrict)
+  organisation   Organisation          @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  donor          User                  @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  messages       ConversationMessage[]
+  helpRequest    HelpRequest?          @relation(fields: [helpRequestId], references: [id])
+  helpRequestId  String?               @db.Uuid
+
+  @@unique([fundraiserId, organisationId, donorId])
+  @@index([donorId, createdAt])
+  @@index([organisationId, createdAt])
+  @@map("conversations")
+}
+
+model ConversationMessage {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  senderId       String       @map("sender_id") @db.Uuid
+  body           String
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, createdAt])
+  @@map("conversation_messages")
+}
+
+model Complaint {
+  id           String       @id @default(uuid()) @db.Uuid
+  reporterId   String       @map("reporter_id") @db.Uuid
+  requestId    String?      @map("request_id") @db.Uuid
+  fundraiserId String?      @map("fundraiser_id") @db.Uuid
+  category     String
+  details      String
+  severity     String       @default("normal")
+  status       String       @default("open")
+  assignedToId String?      @map("assigned_to_id") @db.Uuid
+  resolution   String?
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  reporter     User         @relation("ComplaintReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  assignedTo   User?        @relation("ComplaintAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  request      HelpRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  fundraiser   Fundraiser?  @relation(fields: [fundraiserId], references: [id], onDelete: SetNull)
+
+  @@index([status, severity, createdAt])
+  @@index([reporterId, createdAt])
+  @@map("complaints")
+}
+
+model Appeal {
+  id           String      @id @default(uuid()) @db.Uuid
+  requestId    String      @map("request_id") @db.Uuid
+  applicantId  String      @map("applicant_id") @db.Uuid
+  details      String
+  status       String      @default("open")
+  decisionNote String?     @map("decision_note")
+  decidedById  String?     @map("decided_by_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedAt    DateTime?   @map("decided_at") @db.Timestamptz(3)
+  request      HelpRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  applicant    User        @relation("AppealApplicant", fields: [applicantId], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, applicantId])
+  @@index([status, createdAt])
+  @@map("appeals")
+}
+
+model NotificationPreference {
+  userId String  @id @map("user_id") @db.Uuid
+  inApp  Boolean @default(true)
+  push   Boolean @default(false)
+  email  Boolean @default(false)
+  sms    Boolean @default(false)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model Review {
+  id           String       @id @default(uuid()) @db.Uuid
+  requestId    String?      @map("request_id") @db.Uuid
+  fundraiserId String?      @map("fundraiser_id") @db.Uuid
+  adminId      String       @map("admin_id") @db.Uuid
+  decision     String
+  reason       String?
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  request      HelpRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  fundraiser   Fundraiser?  @relation(fields: [fundraiserId], references: [id], onDelete: Cascade)
+  admin        User         @relation("ReviewAdmin", fields: [adminId], references: [id])
+
+  @@index([createdAt])
+  @@map("reviews")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  target    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id         String                 @id @default(uuid()) @db.Uuid
+  userId     String                 @map("user_id") @db.Uuid
+  type       String
+  message    String
+  readAt     DateTime?              @map("read_at") @db.Timestamptz(3)
+  createdAt  DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationDelivery {
+  id             String       @id @default(uuid()) @db.Uuid
+  notificationId String       @map("notification_id") @db.Uuid
+  channel        String
+  status         String       @default("pending")
+  attempts       Int          @default(0)
+  lastError      String?      @map("last_error")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt         DateTime?    @map("sent_at") @db.Timestamptz(3)
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, channel])
+  @@index([channel, status, createdAt])
+  @@map("notification_deliveries")
+}
